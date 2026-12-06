@@ -1,0 +1,12 @@
+pandas
+numpy
+scipy
+scikit-learn
+pyyaml
+tqdm
+matplotlib
+pyarrow
+regex
+emoji
+jupyter
+

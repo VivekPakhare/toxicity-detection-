@@ -1,0 +1,10 @@
+datasets:
+  hasoc2021: datasets/hasoc2021subtask2_essential
+  bohra2018: datasets/HateSpeech-Hindi-English-Code-Mixed-Social-Media-Text
+  hifox: datasets/HiFox_Dataset
+  prism: datasets/prism-hinglish-hate-speech
+  indohatespeech: datasets/indohatespeech_optional
+
+resources:
+  mathur2018_profanity: datasets/Hinglish-Offensive-Text-Classification-main
+

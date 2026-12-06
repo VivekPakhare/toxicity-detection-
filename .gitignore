@@ -1,0 +1,22 @@
+# Datasets & generated data (never track raw datasets or nested .git folders)
+datasets/
+data/
+results/
+
+# Model weights
+*.pt
+*.bin
+*.safetensors
+
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+
+# Notebooks & experiment tracking
+.ipynb_checkpoints/
+wandb/
+
+# Secrets / env
+.env
+

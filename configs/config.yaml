@@ -1,0 +1,18 @@
+seeds:
+  - 13
+  - 42
+  - 2026
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+models:
+  - bert-base-multilingual-cased
+  - xlm-roberta-base
+  - google/muril-base-cased
+  - l3cube-pune/hing-mbert
+  - l3cube-pune/hing-roberta
+  - google/byt5-small
+
