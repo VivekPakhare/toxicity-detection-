@@ -18,9 +18,35 @@ B.Tech NLP project studying the robustness of Hinglish (Romanized Hindi-English 
    ```powershell
    pip install -r requirements-train.txt
    ```
-4. Run the read-only dataset inventory:
+4. Run the read-only dataset inventory and lexicon resource prep:
    ```powershell
    python -m src.data.inventory
+   python -m src.data.lexicon
+   ```
+5. Build processed datasets, splits, and flags (add `--force` to overwrite existing outputs):
+   ```powershell
+   python -m src.data.build --all
+   ```
+6. Run the data audit and export analysis tables to `results/data_analysis/`:
+   ```powershell
+   python -m src.data.audit --all
+   ```
+7. Run noise detector unit tests and the RQ1 noise prevalence/discovery pipeline:
+   ```powershell
+   python -m unittest -v tests/test_noise_detect.py
+   python -m src.noise.run --all
+   ```
+8. Run noise generator unit tests, generate synthetic noisy test/train splits, and export human annotation samples:
+   ```powershell
+   python -m unittest -v tests/test_noise_generate.py
+   python -m src.noise.generate --all
+   ```
+9. Build the evaluation manifest, run metrics tests, run classical pilot baselines, and evaluate predictions:
+   ```powershell
+   python -m src.eval.manifest
+   python -m unittest -v tests/test_eval_metrics.py
+   python -m src.train.classical
+   python -m src.eval.run --preds results/preds --out results/eval
    ```
 
 ## Folder Map
@@ -29,7 +55,7 @@ B.Tech NLP project studying the robustness of Hinglish (Romanized Hindi-English 
 - `datasets/` — Read-only raw datasets (ignored by git)
 - `data/` — Generated `processed/`, `splits/`, and `noisy/` artifacts (ignored by git)
 - `src/` — Python packages:
-  - `data/` — Dataset loading and inventory (`inventory.py`)
+  - `data/` — Dataset loading, inventory (`inventory.py`), lexicon (`lexicon.py`), build (`build.py`), and audit (`audit.py`)
   - `noise/` — Noise taxonomy and synthetic noise generators
   - `normalize/` — Text normalization methods
   - `train/` — Training pipelines
@@ -38,7 +64,7 @@ B.Tech NLP project studying the robustness of Hinglish (Romanized Hindi-English 
   - `utils/` — Shared utilities (`seed.py`)
 - `app/` — API / demo application
 - `notebooks/` — Exploratory notebooks
-- `results/` — Experiment outputs and figures (ignored by git)
-- `docs/` — Documentation and dataset inventory (`dataset_inventory.md`)
+- `results/` — Experiment outputs, audit tables (`data_analysis/`), and figures (ignored by git)
+- `docs/` — Documentation, dataset inventory (`dataset_inventory.md`), data cards (`DATASETS.md`), and audit report (`data_report.md`)
 - `notes/` — Project decision log (`decision_log.md`)
 
