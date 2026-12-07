@@ -1,0 +1,45 @@
+dataset,canonical,total_tokens,non_canonical_tokens,pct_non_canonical,forms_seen
+hifox,nahi,6515,414,6.35,nahi:6101; nahin:382; nehi:32
+hifox,kya,2139,11,0.51,kya:2128; kyaa:11
+hifox,kyun,927,927,100.0,kyon:927
+hifox,bhi,3471,29,0.84,bhi:3442; bhee:25; bhii:4
+hifox,bahut,484,135,27.89,bahut:349; bohot:50; bahot:44; bohut:3; bhot:17; bht:21
+hifox,accha,172,124,72.09,accha:48; acha:76; achha:46; achchha:2
+hifox,yaar,76,23,30.26,yaar:53; yar:23
+hifox,mat,364,15,4.12,mat:349; mt:15
+hifox,abhi,570,18,3.16,abhi:552; abi:18
+hifox,sirf,633,1,0.16,sirf:632; srf:1
+hifox,hai,20863,38,0.18,hai:20825; hei:38
+hasoc2021,nahi,132,48,36.36,nahi:84; nhi:36; nahin:4; nai:8
+hasoc2021,kya,57,3,5.26,kya:54; kia:3
+hasoc2021,kyun,18,13,72.22,kyun:5; kyu:13
+hasoc2021,bhi,77,1,1.3,bhi:76; bhee:1
+hasoc2021,bahut,15,4,26.67,bahut:11; bohot:2; bahot:1; bhot:1
+hasoc2021,accha,16,14,87.5,accha:2; acha:9; achha:5
+hasoc2021,yaar,3,0,0.0,yaar:3
+hasoc2021,mat,16,5,31.25,mat:11; mt:5
+hasoc2021,abhi,18,2,11.11,abhi:16; abi:2
+hasoc2021,sirf,8,0,0.0,sirf:8
+hasoc2021,hai,283,1,0.35,hai:282; hei:1
+prism,nahi,951,387,40.69,nahi:564; nhi:241; nahin:38; nai:93; nehi:15
+prism,kya,416,54,12.98,kya:362; kia:51; kyaa:3
+prism,kyun,143,96,67.13,kyun:47; kyu:72; kyon:24
+prism,bhi,673,11,1.63,bhi:662; bhee:11
+prism,bahut,93,31,33.33,bahut:62; bohot:8; bahot:9; bohut:1; bhot:3; bht:10
+prism,accha,73,61,83.56,accha:12; acha:51; achha:6; achchha:4
+prism,yaar,75,20,26.67,yaar:55; yar:20
+prism,mat,49,2,4.08,mat:47; mt:2
+prism,abhi,68,7,10.29,abhi:61; abhii:1; abi:6
+prism,sirf,117,0,0.0,sirf:117
+prism,hai,2101,20,0.95,hai:2081; hae:10; hei:10
+indohatespeech,nahi,4121,2489,60.4,nahi:1632; nhi:1992; nahin:281; nai:156; nehi:60
+indohatespeech,kya,1762,70,3.97,kya:1692; kia:40; kyaa:30
+indohatespeech,kyun,500,432,86.4,kyun:68; kyu:385; kyon:47
+indohatespeech,bhi,2413,24,0.99,bhi:2389; bhee:6; bhii:18
+indohatespeech,bahut,360,166,46.11,bahut:194; bohot:51; bahot:43; bohut:11; bhot:34; bht:27
+indohatespeech,accha,214,153,71.5,accha:61; acha:115; achha:38
+indohatespeech,yaar,186,59,31.72,yaar:127; yar:56; yaaar:3
+indohatespeech,mat,310,67,21.61,mat:243; mt:67
+indohatespeech,abhi,358,19,5.31,abhi:339; abhii:2; abi:17
+indohatespeech,sirf,211,0,0.0,sirf:211
+indohatespeech,hai,7847,40,0.51,hai:7807; hae:14; hei:26

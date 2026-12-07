@@ -1,0 +1,54 @@
+# Evaluation Summary Tables
+
+## Clean Macro-F1
+
+| Model | Training | Dataset | Split | Subset | n | Macro-F1 |
+| :--- | :--- | :--- | :--- | :--- | ---: | ---: |
+| tfidfchar | augA | hasoc2021 | test | all | 2092 | 0.4982 |
+| tfidfchar | augA | hasoc2021 | test | roman | 470 | 0.6033 |
+| tfidfchar | augA | hifox | test | all | 1835 | 0.7631 |
+| tfidfchar | augA | hifox | test | roman | 1801 | 0.7611 |
+| tfidfchar | augA | hifox | val | all | 1836 | 0.7703 |
+| tfidfchar | augA | hifox | val | roman | 1789 | 0.7693 |
+| tfidfchar | augA | indohatespeech | test | all | 2000 | 0.6824 |
+| tfidfchar | augA | indohatespeech | test | roman | 885 | 0.6234 |
+| tfidfchar | augAll | hasoc2021 | test | all | 2092 | 0.5106 |
+| tfidfchar | augAll | hasoc2021 | test | roman | 470 | 0.6208 |
+| tfidfchar | augAll | hifox | test | all | 1835 | 0.7689 |
+| tfidfchar | augAll | hifox | test | roman | 1801 | 0.7670 |
+| tfidfchar | augAll | hifox | val | all | 1836 | 0.7749 |
+| tfidfchar | augAll | hifox | val | roman | 1789 | 0.7741 |
+| tfidfchar | augAll | indohatespeech | test | all | 2000 | 0.6799 |
+| tfidfchar | augAll | indohatespeech | test | roman | 885 | 0.6227 |
+| tfidfchar | clean | hasoc2021 | test | all | 2092 | 0.4803 |
+| tfidfchar | clean | hasoc2021 | test | roman | 470 | 0.5934 |
+| tfidfchar | clean | hifox | test | all | 1835 | 0.7650 |
+| tfidfchar | clean | hifox | test | roman | 1801 | 0.7630 |
+| tfidfchar | clean | hifox | val | all | 1836 | 0.7731 |
+| tfidfchar | clean | hifox | val | roman | 1789 | 0.7734 |
+| tfidfchar | clean | indohatespeech | test | all | 2000 | 0.6758 |
+| tfidfchar | clean | indohatespeech | test | roman | 885 | 0.6214 |
+| tfidfword | augA | hasoc2021 | test | all | 2092 | 0.5525 |
+| tfidfword | augA | hasoc2021 | test | roman | 470 | 0.6384 |
+| tfidfword | augA | hifox | test | all | 1835 | 0.7564 |
+| tfidfword | augA | hifox | test | roman | 1801 | 0.7543 |
+| tfidfword | augA | hifox | val | all | 1836 | 0.7596 |
+| tfidfword | augA | hifox | val | roman | 1789 | 0.7583 |
+| tfidfword | augA | indohatespeech | test | all | 2000 | 0.6281 |
+| tfidfword | augA | indohatespeech | test | roman | 885 | 0.5519 |
+| tfidfword | augAll | hasoc2021 | test | all | 2092 | 0.5602 |
+| tfidfword | augAll | hasoc2021 | test | roman | 470 | 0.6554 |
+| tfidfword | augAll | hifox | test | all | 1835 | 0.7553 |
+| tfidfword | augAll | hifox | test | roman | 1801 | 0.7531 |
+| tfidfword | augAll | hifox | val | all | 1836 | 0.7581 |
+| tfidfword | augAll | hifox | val | roman | 1789 | 0.7573 |
+| tfidfword | augAll | indohatespeech | test | all | 2000 | 0.6315 |
+| tfidfword | augAll | indohatespeech | test | roman | 885 | 0.5591 |
+| tfidfword | clean | hasoc2021 | test | all | 2092 | 0.5439 |
+| tfidfword | clean | hasoc2021 | test | roman | 470 | 0.6296 |
+| tfidfword | clean | hifox | test | all | 1835 | 0.7544 |
+| tfidfword | clean | hifox | test | roman | 1801 | 0.7517 |
+| tfidfword | clean | hifox | val | all | 1836 | 0.7609 |
+| tfidfword | clean | hifox | val | roman | 1789 | 0.7586 |
+| tfidfword | clean | indohatespeech | test | all | 2000 | 0.6253 |
+| tfidfword | clean | indohatespeech | test | roman | 885 | 0.5573 |

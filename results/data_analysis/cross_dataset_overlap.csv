@@ -1,0 +1,7 @@
+dataset_a,dataset_b,shared_unique_texts,matching_rows_in_a,matching_rows_in_b
+hifox,prism,0,0,0
+hifox,hasoc2021,0,0,0
+hifox,indohatespeech,0,0,0
+prism,hasoc2021,1,1,1
+prism,indohatespeech,30,30,184
+hasoc2021,indohatespeech,64,109,5717

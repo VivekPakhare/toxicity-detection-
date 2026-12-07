@@ -1,0 +1,5 @@
+dataset,test_rows,total_candidates,hate_0,hate_1,reaches_150_both_classes,det_elongation,det_masking,det_leet,det_script_mix,det_spelling_variant,det_emoji_glued
+hifox,1835,228,126,102,True,0,13,1,0,214,0
+hasoc2021,2092,254,118,136,True,17,9,1,88,56,92
+prism,1407,220,137,83,True,0,3,0,0,217,0
+indohatespeech,8004,2311,1804,507,True,196,104,6,205,542,1519

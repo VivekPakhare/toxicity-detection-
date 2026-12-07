@@ -1,0 +1,4 @@
+split,hinglish_rows,hate_0,hate_1,hate_rate
+train,2881,1764,1117,0.3877
+val,486,301,185,0.3807
+test,1407,846,561,0.3987

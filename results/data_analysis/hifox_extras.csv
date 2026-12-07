@@ -1,0 +1,4 @@
+split,rows,fake_1,fake_0,target_I,target_O,target_R,severity_L,severity_M,severity_H
+train,8564,3124,5440,1050,1961,754,144,2818,803
+val,1836,670,1166,228,418,161,33,596,178
+test,1835,669,1166,223,431,152,33,587,186

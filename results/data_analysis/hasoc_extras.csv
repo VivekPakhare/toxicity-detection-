@@ -1,0 +1,4 @@
+split,tweets,conversations,parent,comment,reply,topics
+train,2564,31,31,1755,778,bantwitter:6; casteism:5; charlie hebdo:3; covid crisis:8; indian politics:9
+val,255,6,6,137,112,bantwitter:1; casteism:1; charlie hebdo:1; covid crisis:2; indian politics:1
+test,2092,20,20,1311,761,casteism:4; covid crisis:9; indian politics:7

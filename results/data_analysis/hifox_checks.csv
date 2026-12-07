@@ -1,0 +1,13 @@
+metric,value
+roman_likely_english_rows,266.0
+devanagari_or_mixed_rows,0.0
+no_letters_rows,0.0
+likely_indonesian_rows_ge2_sw,13.0
+likely_portuguese_rows_ge2_sw,8.0
+rows_with_user_tag,4947.0
+share_with_user_tag,0.4043
+rows_with_emoji_or_other_tag,1423.0
+share_with_emoji_or_other_tag,0.1163
+rows_with_any_angle_tag,5844.0
+share_with_any_angle_tag,0.4776
+non_lowercase_rows,0.0
