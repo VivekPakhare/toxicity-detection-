@@ -6,6 +6,7 @@
 # Python & environments
 __pycache__/
 *.py[cod]
+.venv/
 
 # Notebooks & experiment tracking
 .ipynb_checkpoints/
