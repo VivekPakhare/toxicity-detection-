@@ -1,0 +1,11 @@
+dataset,lang_flag,count,share,neg_0,pos_1,pos_rate
+srivastava,roman_hinglish,4383,0.4533,2570,1813,0.4136
+srivastava,roman_likely_english,3804,0.3934,2269,1535,0.4035
+srivastava,roman_ambiguous,1065,0.1101,600,465,0.4366
+srivastava,no_letters,318,0.0329,294,24,0.0755
+srivastava,devanagari_or_mixed,99,0.0102,48,51,0.5152
+thar,roman_hinglish,6413,0.5553,3264,3149,0.491
+thar,devanagari_or_mixed,2669,0.2311,1359,1310,0.4908
+thar,roman_ambiguous,1742,0.1508,1014,728,0.4179
+thar,roman_likely_english,722,0.0625,457,265,0.367
+thar,no_letters,3,0.0003,1,2,0.6667

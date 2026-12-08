@@ -29,11 +29,13 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 SPLITS_DIR = ROOT / "data" / "splits"
 
 COMMON_COLS = ["dataset", "split", "id", "text", "hate", "label_original"]
-DATASET_EXTRAS = {
-    "hifox": ["fake", "target", "severity"],
-    "prism": ["lang"],
-    "hasoc2021": ["conv_id", "topic", "level", "parent_id"],
-    "indohatespeech": [],
+DATASET_COLS = {
+    "hifox": COMMON_COLS + ["fake", "target", "severity"],
+    "prism": COMMON_COLS + ["lang"],
+    "hasoc2021": COMMON_COLS + ["conv_id", "topic", "level", "parent_id"],
+    "indohatespeech": COMMON_COLS,
+    "srivastava": COMMON_COLS + ["lang_source"],
+    "thar": ["dataset", "split", "id", "text", "subtask1", "subtask2", "label_original"],
 }
 
 
@@ -260,21 +262,134 @@ def load_indohatespeech(base_dir: pathlib.Path, seed: int) -> pd.DataFrame:
     return df
 
 
+def _assign_grouped_splits(df: pd.DataFrame, group_col: str, strat_col: str, seed: int) -> pd.Series:
+    """Assign deterministic grouped 70/15/15 train/val/test splits stratified by majority group label."""
+    grp_df = (
+        df.groupby(group_col, sort=True)[strat_col]
+        .agg(lambda s: s.value_counts().index[0])
+        .reset_index()
+        .rename(columns={strat_col: "_strat"})
+    )
+    train_g, temp_g = train_test_split(
+        grp_df, test_size=0.30, stratify=grp_df["_strat"], random_state=seed
+    )
+    val_g, test_g = train_test_split(
+        temp_g, test_size=0.50, stratify=temp_g["_strat"], random_state=seed
+    )
+    grp_split = {g: "train" for g in train_g[group_col]}
+    grp_split.update({g: "val" for g in val_g[group_col]})
+    grp_split.update({g: "test" for g in test_g[group_col]})
+    return df[group_col].map(grp_split)
+
+
+def load_srivastava(csv_path: pathlib.Path, seed: int) -> pd.DataFrame:
+    """Load Srivastava et al. Hate_speech_dataset.csv, drop blank/#NAME? rows, and split 70/15/15."""
+    df_raw = pd.read_csv(csv_path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    label_map = {
+        "0": (0, "english"),
+        "1": (1, "english"),
+        "2": (0, "hinglish"),
+        "3": (1, "hinglish"),
+        "4": (0, "hindi"),
+        "5": (1, "hindi"),
+    }
+
+    records: list[dict[str, object]] = []
+    dropped: Counter[str] = Counter()
+    for i, r in enumerate(df_raw.itertuples(index=False), start=1):
+        cmt = str(r.comment)
+        raw_lbl = str(r.label).strip()
+        if not raw_lbl:
+            dropped["blank_label"] += 1
+            continue
+        if not cmt.strip():
+            dropped["empty_comment"] += 1
+            continue
+        if cmt.strip() == "#NAME?":
+            dropped["hash_name_error"] += 1
+            continue
+        if raw_lbl not in label_map:
+            raise ValueError(f"Unexpected Hate_speech_dataset label: {raw_lbl!r}")
+        hate_val, lang_src = label_map[raw_lbl]
+        row_id = f"srivastava_{i:05d}"
+        norm = normalize_for_dedup(cmt)
+        records.append(
+            {
+                "dataset": "srivastava",
+                "split": "",
+                "id": row_id,
+                "text": cmt,
+                "hate": hate_val,
+                "label_original": raw_lbl,
+                "lang_source": lang_src,
+                "_group": norm if norm else f"__empty_norm_{row_id}",
+                "_strat": f"{hate_val}_{lang_src}",
+            }
+        )
+
+    df = pd.DataFrame(records)
+    print(f"[srivastava] parsed={len(df_raw)}, dropped={dict(dropped)}, usable={len(df)}")
+    df["split"] = _assign_grouped_splits(df, "_group", "_strat", seed=seed)
+    df = df.drop(columns=["_group", "_strat"])
+    print(f"[srivastava] grouped 70/15/15 rows={df['split'].value_counts().to_dict()}")
+    return df
+
+
+def load_thar(csv_path: pathlib.Path, seed: int) -> pd.DataFrame:
+    """Load THAR-Dataset.csv with task-specific schema (subtask1/subtask2) and grouped 70/15/15 split."""
+    df_raw = pd.read_csv(csv_path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    valid_s1 = {"AntiReligion", "Non-AntiReligion"}
+    valid_s2 = {"None", "Islam", "Hinduism", "Christianity"}
+
+    records: list[dict[str, object]] = []
+    for r in df_raw.itertuples(index=False):
+        row_id = str(r.Identifier).strip()
+        cmt = str(r.Comment)
+        raw_s1 = str(r.SubTask1)
+        raw_s2 = str(r.SubTask2)
+        s1 = raw_s1.strip()
+        s2 = raw_s2.strip()
+        if s1 not in valid_s1 or s2 not in valid_s2:
+            raise ValueError(f"Unexpected THAR labels: SubTask1={raw_s1!r}, SubTask2={raw_s2!r}")
+        if not row_id or not cmt.strip():
+            raise ValueError(f"Empty THAR Identifier or Comment at id={row_id!r}")
+        norm = normalize_for_dedup(cmt)
+        records.append(
+            {
+                "dataset": "thar",
+                "split": "",
+                "id": row_id,
+                "text": cmt,
+                "subtask1": s1,
+                "subtask2": s2,
+                "label_original": f"{raw_s1}|{raw_s2}",
+                "_group": norm if norm else f"__empty_norm_{row_id}",
+            }
+        )
+
+    df = pd.DataFrame(records)
+    df["split"] = _assign_grouped_splits(df, "_group", "subtask2", seed=seed)
+    df = df.drop(columns=["_group"])
+    print(f"[thar] parsed={len(df_raw)}, grouped 70/15/15 rows={df['split'].value_counts().to_dict()}")
+    return df
+
+
 def build_flags(df: pd.DataFrame, hindi_words: set[str]) -> pd.DataFrame:
     """Compute derived text, script, lang_flag, duplicate, and label_conflict flags keyed by (id, split)."""
     norms = df["text"].map(normalize_for_dedup)
     non_empty = norms != ""
+    label_col = "hate" if "hate" in df.columns else "subtask1"
 
     sub = pd.DataFrame(
         {
             "norm": norms[non_empty],
             "split": df.loc[non_empty, "split"],
-            "hate": df.loc[non_empty, "hate"],
+            "lbl": df.loc[non_empty, label_col],
         }
     )
     split_counts = sub.groupby(["split", "norm"]).size().to_dict()
     norm_splits = sub.groupby("norm")["split"].nunique()
-    norm_labels = sub.groupby("norm")["hate"].nunique()
+    norm_labels = sub.groupby("norm")["lbl"].nunique()
 
     multi_split_norms = set(norm_splits[norm_splits > 1].index)
     conflict_norms = set(norm_labels[norm_labels > 1].index)
@@ -320,18 +435,40 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(description="Build processed datasets, splits, and flags.")
-    parser.add_argument("--all", action="store_true", help="Build all 4 datasets in scope.")
+    parser.add_argument("--all", action="store_true", help="Build the 4 core toxicity datasets.")
+    parser.add_argument(
+        "--datasets",
+        type=str,
+        default=None,
+        help="Comma-separated dataset keys to build (e.g. srivastava,thar).",
+    )
     parser.add_argument("--force", action="store_true", help="Overwrite existing split/processed files.")
     args = parser.parse_args()
-    if not args.all:
-        parser.error("Pass --all to build all datasets.")
+    if not args.all and not args.datasets:
+        parser.error("Pass --all or --datasets <keys> to build datasets.")
 
     cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
     paths_cfg = yaml.safe_load(PATHS_PATH.read_text(encoding="utf-8"))["datasets"]
     seed = int(cfg["seeds"][0])
     set_seed(seed)
 
-    ds_names = ["hifox", "prism", "hasoc2021", "indohatespeech"]
+    loaders = {
+        "hifox": lambda p: load_hifox(p),
+        "prism": lambda p: load_prism(p),
+        "hasoc2021": lambda p: load_hasoc(p, seed=seed),
+        "indohatespeech": lambda p: load_indohatespeech(p, seed=seed),
+        "srivastava": lambda p: load_srivastava(p, seed=seed),
+        "thar": lambda p: load_thar(p, seed=seed),
+    }
+
+    if args.datasets:
+        ds_names = [d.strip() for d in args.datasets.split(",") if d.strip()]
+        invalid = [d for d in ds_names if d not in loaders]
+        if invalid:
+            raise ValueError(f"Unknown dataset keys: {invalid}. Valid: {list(loaders.keys())}")
+    else:
+        ds_names = ["hifox", "prism", "hasoc2021", "indohatespeech"]
+
     existing = [p for p in _target_outputs(ds_names) if p.exists()]
     if existing and not args.force:
         raise FileExistsError(
@@ -343,17 +480,9 @@ def main() -> None:
     SPLITS_DIR.mkdir(parents=True, exist_ok=True)
     hindi_words = load_word_list(WORDS_PATH)
 
-    loaders = {
-        "hifox": lambda p: load_hifox(p),
-        "prism": lambda p: load_prism(p),
-        "hasoc2021": lambda p: load_hasoc(p, seed=seed),
-        "indohatespeech": lambda p: load_indohatespeech(p, seed=seed),
-    }
-
     for ds in ds_names:
         df = loaders[ds](ROOT / paths_cfg[ds])
-        cols = COMMON_COLS + DATASET_EXTRAS[ds]
-        df = df[cols]
+        df = df[DATASET_COLS[ds]]
 
         # Save split assignments once
         split_cols = ["id", "split"] + (["conv_id"] if ds == "hasoc2021" else [])

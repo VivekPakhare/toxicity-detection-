@@ -1,0 +1,7 @@
+model_key,hf_name,status,config_ok,tokenizer_ok,model_ok,vocab_size,param_count,download_size_mb,clean_tokens,noisy_tokens,error
+mbert,bert-base-multilingual-cased,OK,True,True,True,119547,177854978,1362.4,10,16,
+xlmr,xlm-roberta-base,OK,True,True,True,250002,278045186,2127.8,9,15,
+muril,google/muril-base-cased,OK,True,True,True,197285,237557762,909.3,9,16,
+hing_mbert,l3cube-pune/hing-mbert,OK,True,True,True,119547,177854978,1357.9,10,16,
+hing_roberta,l3cube-pune/hing-roberta,OK,True,True,True,250002,278045186,1061.7,9,15,
+byt5,google/byt5-small,OK,True,True,True,384,217660418,1143.1,23,22,

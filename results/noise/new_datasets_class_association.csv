@@ -1,0 +1,9 @@
+dataset,target_definition,stratum,n_noisy,target1_noisy,target1_rate_noisy,n_clean,target1_clean,target1_rate_clean,odds_ratio,fisher_p
+srivastava,hate==1,overall,205,108,0.5268,8019,3200,0.3991,1.6767,0.00029333
+srivastava,hate==1,len_le_8,55,20,0.3636,2359,782,0.3315,1.1524,0.66435
+srivastava,hate==1,len_9_20,76,45,0.5921,3175,1221,0.3846,2.3231,0.00032072
+srivastava,hate==1,len_gt_20,74,43,0.5811,2485,1197,0.4817,1.4925,0.099048
+thar,subtask1==AntiReligion,overall,153,81,0.5294,9663,4555,0.4714,1.2616,0.16548
+thar,subtask1==AntiReligion,len_le_8,18,7,0.3889,1709,568,0.3324,1.2783,0.62058
+thar,subtask1==AntiReligion,len_9_20,66,30,0.4545,4360,1995,0.4576,0.9879,1.0
+thar,subtask1==AntiReligion,len_gt_20,69,44,0.6377,3594,1992,0.5543,1.4154,0.17991

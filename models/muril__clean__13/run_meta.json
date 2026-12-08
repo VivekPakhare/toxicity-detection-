@@ -1,0 +1,39 @@
+{
+  "model": "muril",
+  "hf_name": "google/muril-base-cased",
+  "training": "clean",
+  "seed": 13,
+  "run_tag": "",
+  "hyperparameters": {
+    "epochs": 1,
+    "lr": 2e-05,
+    "batch_size": 8,
+    "max_len": 128,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "grad_clip": 1.0,
+    "loss": "CrossEntropyLoss (unweighted)",
+    "mixed_precision": "torch.bfloat16",
+    "max_train_rows": 400,
+    "max_eval_rows": 200
+  },
+  "val_macro_f1_per_epoch": [
+    0.36908517350157727
+  ],
+  "best_epoch": 1,
+  "best_val_macro_f1": 0.36908517350157727,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "seconds": 55.19,
+  "rows_trained": 400,
+  "rows_val": 200,
+  "package_versions": {
+    "python": "3.14.0",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.0",
+    "accelerate": "1.16.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.9.1"
+  }
+}

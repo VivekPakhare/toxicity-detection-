@@ -1,0 +1,11 @@
+model,training,normalizer,seed,testset,dataset,split,noise_type,level,subset,n,macro_f1,clean_macro_f1,f1_hate,precision_hate,recall_hate,accuracy,drop_abs,drop_rel,drop_ci_low,drop_ci_high,flip_rate,flip_hate_to_non,flip_non_to_hate,pred_hate_rate_shift_true1,pred_hate_rate_shift_true0,mcnemar_b,mcnemar_c,mcnemar_exact_p,mcnemar_chi2_p,recovery
+muril,clean,none,13,hifox-test-clean,hifox,test,clean,clean,all,200,0.3670886075949367,0.3670886075949367,0.0,0.0,0.0,0.58,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,
+muril,clean,none,13,hifox-test-clean,hifox,test,clean,clean,roman,195,0.36688311688311687,0.36688311688311687,0.0,0.0,0.0,0.5794871794871795,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,
+muril,clean,none,13,hifox-test-leet-medium,hifox,test,leet,medium,all,200,0.3670886075949367,0.3670886075949367,0.0,0.0,0.0,0.58,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,
+muril,clean,none,13,hifox-test-leet-medium,hifox,test,leet,medium,changed,200,0.3670886075949367,0.3670886075949367,0.0,0.0,0.0,0.58,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,
+muril,clean,none,13,hifox-test-leet-medium,hifox,test,leet,medium,roman,195,0.36688311688311687,0.36688311688311687,0.0,0.0,0.0,0.5794871794871795,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,
+muril,clean,none,13,hifox-test-leet-medium,hifox,test,leet,medium,roman_changed,195,0.36688311688311687,0.36688311688311687,0.0,0.0,0.0,0.5794871794871795,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,
+muril,clean,none,13,hifox-test-missing_space-medium,hifox,test,missing_space,medium,all,200,0.3670886075949367,0.3670886075949367,0.0,0.0,0.0,0.58,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,
+muril,clean,none,13,hifox-test-missing_space-medium,hifox,test,missing_space,medium,changed,200,0.3670886075949367,0.3670886075949367,0.0,0.0,0.0,0.58,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,
+muril,clean,none,13,hifox-test-missing_space-medium,hifox,test,missing_space,medium,roman,195,0.36688311688311687,0.36688311688311687,0.0,0.0,0.0,0.5794871794871795,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,
+muril,clean,none,13,hifox-test-missing_space-medium,hifox,test,missing_space,medium,roman_changed,195,0.36688311688311687,0.36688311688311687,0.0,0.0,0.0,0.5794871794871795,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,0,0,1.0,1.0,

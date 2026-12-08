@@ -53,11 +53,12 @@ def scan_files(base: pathlib.Path) -> dict[str, Any]:
     ext_counts: Counter[str] = Counter()
     total_bytes = 0
 
-    for p in sorted(base.rglob("*")):
+    paths_to_scan = [base] if base.is_file() else sorted(base.rglob("*"))
+    for p in paths_to_scan:
         if ".git" in p.parts or not p.is_file():
             continue
         files.append(p)
-        rel = p.relative_to(base).as_posix()
+        rel = p.name if base.is_file() else p.relative_to(base).as_posix()
         sz = p.stat().st_size
         total_bytes += sz
         ext = p.suffix.lower() or "(no ext)"
@@ -464,8 +465,77 @@ def inventory_indo(base: pathlib.Path) -> tuple[list[str], dict[str, str]]:
     return lines, summary
 
 
+def inventory_srivastava(base: pathlib.Path) -> tuple[list[str], dict[str, str]]:
+    """Inspect Srivastava et al. Hate_speech_dataset.csv."""
+    scan = scan_files(base)
+    df = pd.read_csv(base, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    labels = Counter(df["label"].replace("", "(blank)"))
+    empty_cmt = int((df["comment"].str.strip() == "").sum())
+    hash_name = int((df["comment"].str.strip() == "#NAME?").sum())
+    exact_dups = int(df.duplicated().sum())
+    examples = [
+        clip(f"[lbl={r.label or '(blank)'}] {r.comment}")
+        for r in pd.concat([df[df["label"] == "2"].head(1), df[df["label"] == "3"].head(1), df[df["label"] == "4"].head(1)]).itertuples()
+    ]
+
+    lines = [
+        "## 6. Srivastava et al. Hinglish Hate Speech (`Hate_speech_dataset.csv`)",
+        "",
+        *format_health(scan),
+        "- **Schema**: UTF-8-BOM CSV (`comment`, `label`). Source: `bhargavyagnik/Hateful_speech_Hinglish_social_media_Paper` (*Role of Artificial Intelligence in Detection of Hateful Speech for Hinglish Data on Social Media*). Labels: `0`/`1`=English non-hate/hate, `2`/`3`=Hinglish non-hate/hate, `4`/`5`=Hindi Devanagari non-hate/hate. **Text present: Yes**.",
+        f"- **Rows & labels**: **{len(df)}** parsed rows (no pre-defined splits; `{empty_cmt}` blank comments, `{hash_name}` `#NAME?` rows, `{int((df['label'].str.strip() == '').sum())}` blank labels, `{exact_dups}` exact duplicate rows); labels={dict(labels)}.",
+        "- **Overlap note**: Overlaps PRISM (`prism_cleaned.csv`, `hate_speech_tsv` source) on `3,519` normalized texts (`2,233` label `2` -> `0`; `1,286` label `3` -> `1`) and `4,322` with social-stripped normalization (`1,289` in `prism_test`).",
+        "- **Licence / usage notes**: None found in repository (upstream GitHub repo cited above).",
+        "- **Example rows** (truncated <=100 chars):",
+        *[f"  - `{ex}`" for ex in examples],
+        "",
+    ]
+    summary = {
+        "Dataset": "Srivastava et al. (Hate_speech_dataset)",
+        "Files": "1 (Hate_speech_dataset.csv)",
+        "Rows per split": f"{len(df)} rows (no splits; 9669 usable)",
+        "Text present": "Yes",
+        "Labels": "0=2195, 1=1185, 2=3571, 3=2666, 4=41, 5=42, blank=48",
+        "Licence notes": "none found in repo",
+    }
+    return lines, summary
+
+
+def inventory_thar(base: pathlib.Path) -> tuple[list[str], dict[str, str]]:
+    """Inspect THAR-Dataset.csv (Targeted Hate Speech Against Religion)."""
+    scan = scan_files(base)
+    df = pd.read_csv(base, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    s1 = Counter(df["SubTask1"])
+    s2 = Counter(df["SubTask2"])
+    examples = [
+        clip(f"[{r.SubTask1}|{r.SubTask2.strip()}] {r.Comment}")
+        for r in pd.concat([df[df["SubTask1"] == "AntiReligion"].head(2), df[df["SubTask1"] == "Non-AntiReligion"].head(1)]).itertuples()
+    ]
+
+    lines = [
+        "## 7. THAR (`THAR-Dataset.csv`, Targeted Hate Speech Against Religion)",
+        "",
+        *format_health(scan),
+        "- **Schema**: UTF-8-BOM CSV (`Identifier`, `Comment`, `SubTask1`, `SubTask2`). Source: Sharma, Singh & Singh (2024), *ACM TALLIP* / `aakash-dl/THAR`. SubTask1 (`AntiReligion` vs `Non-AntiReligion`) is religion-targeted hate detection (NOT generic toxicity); SubTask2 identifies target religion (`None`, `Islam`, `Hinduism`, `Christianity ` with trailing space in raw CSV). **Text present: Yes**.",
+        f"- **Rows & labels**: **{len(df)}** parsed rows (no pre-defined splits; 0 missing, 0 exact duplicates); SubTask1={dict(s1)}; SubTask2={dict(s2)}.",
+        "- **Licence / usage notes**: None found in repository (upstream paper/repo cited above).",
+        "- **Example rows** (truncated <=100 chars):",
+        *[f"  - `{ex}`" for ex in examples],
+        "",
+    ]
+    summary = {
+        "Dataset": "THAR (Targeted Anti-Religion)",
+        "Files": "1 (THAR-Dataset.csv)",
+        "Rows per split": f"{len(df)} rows (no splits)",
+        "Text present": "Yes",
+        "Labels": f"SubTask1: AntiReligion={s1['AntiReligion']}, Non-AntiReligion={s1['Non-AntiReligion']}; SubTask2: None/Islam/Hinduism/Christianity",
+        "Licence notes": "none found in repo",
+    }
+    return lines, summary
+
+
 def main() -> None:
-    """Run inventory over all 5 datasets, write docs/dataset_inventory.md, and print it."""
+    """Run inventory over all 7 datasets, write docs/dataset_inventory.md, and print it."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
@@ -478,6 +548,8 @@ def main() -> None:
         ("hifox", inventory_hifox),
         ("prism", inventory_prism),
         ("indohatespeech", inventory_indo),
+        ("srivastava", inventory_srivastava),
+        ("thar", inventory_thar),
     ]
 
     sections: list[str] = []
@@ -504,6 +576,14 @@ def main() -> None:
     table_header.append("")
 
     report = "\n".join(table_header + sections)
+    resource_note = [
+        "## Resources",
+        "",
+        "- **Mathur et al. 2018 Profanity Lexicon**: `datasets/Hinglish-Offensive-Text-Classification-main/Hinglish_Profanity_List.csv` (`209` rows, `cp1252`, `3,929` bytes, SHA-256 `e09ccb2c46616a59faa5d80d205a6e49b01b4781c1eb31587e1098a86c751260`).",
+        "- **Root `Hinglish_Profanity_List.csv`**: Verified **byte-for-byte identical** (`209` rows, same SHA-256) to the Mathur et al. lexicon above; not registered as a separate duplicate resource.",
+        "",
+    ]
+    report = "\n".join(table_header + sections + resource_note)
     OUTPUT_MD.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_MD.write_text(report, encoding="utf-8")
     print(report)

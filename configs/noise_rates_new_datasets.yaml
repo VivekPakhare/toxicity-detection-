@@ -1,0 +1,340 @@
+srivastava:
+  n_texts: 8224
+  n_tokens: 140985
+  detectors:
+    elongation:
+      status: ok
+      per_text:
+        count: 186
+        total: 8224
+        rate: 0.022617
+        ci_95:
+        - 0.019619
+        - 0.02606
+      per_token:
+        count: 209
+        total: 140985
+        rate: 0.001482
+        ci_95:
+        - 0.001295
+        - 0.001697
+    masking:
+      status: insufficient
+      per_text:
+        count: 17
+        total: 8224
+        rate: 0.002067
+        ci_95:
+        - 0.001291
+        - 0.003308
+      per_token:
+        count: 19
+        total: 140985
+        rate: 0.000135
+        ci_95:
+        - 8.6e-05
+        - 0.00021
+    leet:
+      status: insufficient
+      per_text:
+        count: 3
+        total: 8224
+        rate: 0.000365
+        ci_95:
+        - 0.000124
+        - 0.001072
+      per_token:
+        count: 3
+        total: 140985
+        rate: 2.1e-05
+        ci_95:
+        - 7.0e-06
+        - 6.3e-05
+    missing_space:
+      status: ok
+      per_text:
+        count: 440
+        total: 8224
+        rate: 0.053502
+        ci_95:
+        - 0.048844
+        - 0.058577
+      per_token: null
+    script_mix:
+      status: insufficient
+      per_text:
+        count: 20
+        total: 8224
+        rate: 0.002432
+        ci_95:
+        - 0.001575
+        - 0.003754
+      per_token: null
+    repeated_punct:
+      status: ok
+      per_text:
+        count: 523
+        total: 8224
+        rate: 0.063594
+        ci_95:
+        - 0.058521
+        - 0.069075
+      per_token: null
+    allcaps:
+      status: ok
+      per_text:
+        count: 338
+        total: 8224
+        rate: 0.041099
+        ci_95:
+        - 0.037019
+        - 0.045608
+      per_token:
+        count: 1002
+        total: 140985
+        rate: 0.007107
+        ci_95:
+        - 0.006682
+        - 0.007559
+    emoji:
+      status: ok
+      per_text:
+        count: 1041
+        total: 8224
+        rate: 0.126581
+        ci_95:
+        - 0.119568
+        - 0.133942
+      per_token: null
+    emoji_tag:
+      status: insufficient
+      per_text:
+        count: 0
+        total: 8224
+        rate: 0.0
+        ci_95:
+        - 0.0
+        - 0.000467
+      per_token: null
+    other_tag:
+      status: insufficient
+      per_text:
+        count: 0
+        total: 8224
+        rate: 0.0
+        ci_95:
+        - 0.0
+        - 0.000467
+      per_token: null
+    emoji_glued:
+      status: ok
+      per_text:
+        count: 312
+        total: 8224
+        rate: 0.037938
+        ci_95:
+        - 0.03402
+        - 0.042287
+      per_token: null
+    spelling_variant:
+      status: ok
+      per_text:
+        count: 855
+        total: 8224
+        rate: 0.103964
+        ci_95:
+        - 0.097551
+        - 0.110746
+      per_token:
+        count: 1099
+        total: 140985
+        rate: 0.007795
+        ci_95:
+        - 0.007349
+        - 0.008268
+    abuse_abbrev:
+      status: ok
+      per_text:
+        count: 75
+        total: 8224
+        rate: 0.00912
+        ci_95:
+        - 0.007282
+        - 0.011416
+      per_token:
+        count: 80
+        total: 140985
+        rate: 0.000567
+        ci_95:
+        - 0.000456
+        - 0.000706
+thar:
+  n_texts: 9816
+  n_tokens: 244741
+  detectors:
+    elongation:
+      status: ok
+      per_text:
+        count: 140
+        total: 9816
+        rate: 0.014262
+        ci_95:
+        - 0.0121
+        - 0.016805
+      per_token:
+        count: 174
+        total: 244741
+        rate: 0.000711
+        ci_95:
+        - 0.000613
+        - 0.000825
+    masking:
+      status: insufficient
+      per_text:
+        count: 8
+        total: 9816
+        rate: 0.000815
+        ci_95:
+        - 0.000413
+        - 0.001608
+      per_token:
+        count: 8
+        total: 244741
+        rate: 3.3e-05
+        ci_95:
+        - 1.7e-05
+        - 6.5e-05
+    leet:
+      status: insufficient
+      per_text:
+        count: 6
+        total: 9816
+        rate: 0.000611
+        ci_95:
+        - 0.00028
+        - 0.001333
+      per_token:
+        count: 8
+        total: 244741
+        rate: 3.3e-05
+        ci_95:
+        - 1.7e-05
+        - 6.5e-05
+    missing_space:
+      status: ok
+      per_text:
+        count: 323
+        total: 9816
+        rate: 0.032905
+        ci_95:
+        - 0.029555
+        - 0.036621
+      per_token: null
+    script_mix:
+      status: ok
+      per_text:
+        count: 383
+        total: 9816
+        rate: 0.039018
+        ci_95:
+        - 0.035364
+        - 0.043032
+      per_token: null
+    repeated_punct:
+      status: ok
+      per_text:
+        count: 542
+        total: 9816
+        rate: 0.055216
+        ci_95:
+        - 0.050869
+        - 0.059911
+      per_token: null
+    allcaps:
+      status: ok
+      per_text:
+        count: 274
+        total: 9816
+        rate: 0.027914
+        ci_95:
+        - 0.024835
+        - 0.031362
+      per_token:
+        count: 2026
+        total: 244741
+        rate: 0.008278
+        ci_95:
+        - 0.007927
+        - 0.008645
+    emoji:
+      status: ok
+      per_text:
+        count: 1766
+        total: 9816
+        rate: 0.17991
+        ci_95:
+        - 0.172437
+        - 0.187634
+      per_token: null
+    emoji_tag:
+      status: insufficient
+      per_text:
+        count: 0
+        total: 9816
+        rate: 0.0
+        ci_95:
+        - 0.0
+        - 0.000391
+      per_token: null
+    other_tag:
+      status: insufficient
+      per_text:
+        count: 0
+        total: 9816
+        rate: 0.0
+        ci_95:
+        - 0.0
+        - 0.000391
+      per_token: null
+    emoji_glued:
+      status: ok
+      per_text:
+        count: 583
+        total: 9816
+        rate: 0.059393
+        ci_95:
+        - 0.054887
+        - 0.064243
+      per_token: null
+    spelling_variant:
+      status: ok
+      per_text:
+        count: 1710
+        total: 9816
+        rate: 0.174205
+        ci_95:
+        - 0.16683
+        - 0.181836
+      per_token:
+        count: 2443
+        total: 244741
+        rate: 0.009982
+        ci_95:
+        - 0.009596
+        - 0.010384
+    abuse_abbrev:
+      status: ok
+      per_text:
+        count: 41
+        total: 9816
+        rate: 0.004177
+        ci_95:
+        - 0.003081
+        - 0.005661
+      per_token:
+        count: 45
+        total: 244741
+        rate: 0.000184
+        ci_95:
+        - 0.000137
+        - 0.000246
