@@ -1,0 +1,7 @@
+{
+  "short_name": "mbert",
+  "hf_id": "bert-base-multilingual-cased",
+  "arch": "auto_seq_cls",
+  "max_length": 128,
+  "num_labels": 2
+}

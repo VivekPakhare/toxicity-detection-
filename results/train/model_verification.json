@@ -1,0 +1,68 @@
+[
+  {
+    "short_name": "mbert",
+    "hf_id": "bert-base-multilingual-cased",
+    "arch": "auto_seq_cls",
+    "status": "verified",
+    "error_category": null,
+    "error": null,
+    "tokenizer_class": "BertTokenizer",
+    "vocab_size": 119547,
+    "input_shape": [
+      2,
+      13
+    ],
+    "logits_shape": [
+      2,
+      2
+    ],
+    "probs_sample": [
+      [
+        0.5215,
+        0.4785
+      ],
+      [
+        0.5186,
+        0.4814
+      ]
+    ],
+    "total_params": 177854978,
+    "trainable_params": 177854978,
+    "load_seconds": 7.94,
+    "forward_seconds": 0.647,
+    "warnings": []
+  },
+  {
+    "short_name": "xlmr",
+    "hf_id": "xlm-roberta-base",
+    "arch": "auto_seq_cls",
+    "status": "verified",
+    "error_category": null,
+    "error": null,
+    "tokenizer_class": "XLMRobertaTokenizer",
+    "vocab_size": 250002,
+    "input_shape": [
+      2,
+      11
+    ],
+    "logits_shape": [
+      2,
+      2
+    ],
+    "probs_sample": [
+      [
+        0.336,
+        0.664
+      ],
+      [
+        0.3358,
+        0.6642
+      ]
+    ],
+    "total_params": 278045186,
+    "trainable_params": 278045186,
+    "load_seconds": 13.93,
+    "forward_seconds": 0.1699,
+    "warnings": []
+  }
+]

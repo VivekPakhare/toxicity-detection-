@@ -1,0 +1,11 @@
+task_id,task_group,source,annotation_file,double_annotation_file,row_count,double_annotation,annotator,status,completion_pct
+A1_natural_hasoc2021,A_natural_noise,data/noise/natural_annotation_hasoc2021.csv,annotation/tasks/natural_annotation_hasoc2021.csv,annotation/double_annotation/natural_annotation_hasoc2021_annotator2.csv,120,yes (20 rows),,NOT_STARTED,0.0
+A2_natural_hifox,A_natural_noise,data/noise/natural_annotation_hifox.csv,annotation/tasks/natural_annotation_hifox.csv,annotation/double_annotation/natural_annotation_hifox_annotator2.csv,120,yes (20 rows),,NOT_STARTED,0.0
+A3_natural_indohatespeech,A_natural_noise,data/noise/natural_annotation_indohatespeech.csv,annotation/tasks/natural_annotation_indohatespeech.csv,annotation/double_annotation/natural_annotation_indohatespeech_annotator2.csv,120,yes (20 rows),,NOT_STARTED,0.0
+B_generator_validation,B_generator_validation,results/noise/generator_validation_sample.csv,annotation/tasks/generator_validation_sample.csv,,180,optional,,NOT_STARTED,0.0
+C_detector_validation,C_detector_validation,results/noise/detector_check_sample.csv,annotation/tasks/detector_check_sample.csv,,248,optional,,NOT_STARTED,0.0
+D_prism_label_audit,D_prism_label_audit,results/data_analysis/prism_label_audit_sample.csv,annotation/tasks/prism_label_audit_sample.csv,,150,optional,,NOT_STARTED,0.0
+E1_variants_hasoc2021,E_spelling_variants,results/noise/variant_candidates_v2_hasoc2021.csv,annotation/tasks/variant_candidates_v2_hasoc2021.csv,,232,optional,,NOT_STARTED,0.0
+E2_variants_hifox,E_spelling_variants,results/noise/variant_candidates_v2_hifox.csv,annotation/tasks/variant_candidates_v2_hifox.csv,,478,optional,,NOT_STARTED,0.0
+E3_variants_indohatespeech,E_spelling_variants,results/noise/variant_candidates_v2_indohatespeech.csv,annotation/tasks/variant_candidates_v2_indohatespeech.csv,,527,optional,,NOT_STARTED,0.0
+E4_variants_prism,E_spelling_variants,results/noise/variant_candidates_v2_prism.csv,annotation/tasks/variant_candidates_v2_prism.csv,,540,optional,,NOT_STARTED,0.0

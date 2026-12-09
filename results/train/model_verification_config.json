@@ -1,0 +1,211 @@
+[
+  {
+    "short_name": "mbert",
+    "hf_id": "bert-base-multilingual-cased",
+    "arch": "auto_seq_cls",
+    "status": "verified_config_and_tokenizer_only",
+    "error_category": null,
+    "error": null,
+    "tokenizer_class": "BertTokenizer",
+    "vocab_size": 119547,
+    "input_shape": [
+      2,
+      13
+    ],
+    "logits_shape": [
+      2,
+      2
+    ],
+    "probs_sample": [
+      [
+        0.5484,
+        0.4516
+      ],
+      [
+        0.5581,
+        0.4419
+      ]
+    ],
+    "total_params": 177854978,
+    "trainable_params": 177854978,
+    "load_seconds": 13.78,
+    "forward_seconds": 0.6443,
+    "warnings": []
+  },
+  {
+    "short_name": "xlmr",
+    "hf_id": "xlm-roberta-base",
+    "arch": "auto_seq_cls",
+    "status": "verified_config_and_tokenizer_only",
+    "error_category": null,
+    "error": null,
+    "tokenizer_class": "XLMRobertaTokenizer",
+    "vocab_size": 250002,
+    "input_shape": [
+      2,
+      11
+    ],
+    "logits_shape": [
+      2,
+      2
+    ],
+    "probs_sample": [
+      [
+        0.5511,
+        0.4489
+      ],
+      [
+        0.5565,
+        0.4435
+      ]
+    ],
+    "total_params": 278045186,
+    "trainable_params": 278045186,
+    "load_seconds": 75.91,
+    "forward_seconds": 2.5999,
+    "warnings": [
+      "UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\\Users\\VIVEK\\.cache\\huggingface\\hub\\models--xlm-roberta-base. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.\nTo support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development"
+    ]
+  },
+  {
+    "short_name": "muril",
+    "hf_id": "google/muril-base-cased",
+    "arch": "auto_seq_cls",
+    "status": "verified_config_and_tokenizer_only",
+    "error_category": null,
+    "error": null,
+    "tokenizer_class": "BertTokenizer",
+    "vocab_size": 197258,
+    "input_shape": [
+      2,
+      11
+    ],
+    "logits_shape": [
+      2,
+      2
+    ],
+    "probs_sample": [
+      [
+        0.6215,
+        0.3785
+      ],
+      [
+        0.6303,
+        0.3697
+      ]
+    ],
+    "total_params": 237557762,
+    "trainable_params": 237557762,
+    "load_seconds": 48.93,
+    "forward_seconds": 0.1865,
+    "warnings": [
+      "UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\\Users\\VIVEK\\.cache\\huggingface\\hub\\models--google--muril-base-cased. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.\nTo support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development"
+    ]
+  },
+  {
+    "short_name": "hingmbert",
+    "hf_id": "l3cube-pune/hing-mbert",
+    "arch": "auto_seq_cls",
+    "status": "verified_config_and_tokenizer_only",
+    "error_category": null,
+    "error": null,
+    "tokenizer_class": "BertTokenizer",
+    "vocab_size": 119547,
+    "input_shape": [
+      2,
+      13
+    ],
+    "logits_shape": [
+      2,
+      2
+    ],
+    "probs_sample": [
+      [
+        0.5484,
+        0.4516
+      ],
+      [
+        0.5581,
+        0.4419
+      ]
+    ],
+    "total_params": 177854978,
+    "trainable_params": 177854978,
+    "load_seconds": 25.35,
+    "forward_seconds": 0.1204,
+    "warnings": [
+      "UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\\Users\\VIVEK\\.cache\\huggingface\\hub\\models--l3cube-pune--hing-mbert. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.\nTo support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development"
+    ]
+  },
+  {
+    "short_name": "hingroberta",
+    "hf_id": "l3cube-pune/hing-roberta",
+    "arch": "auto_seq_cls",
+    "status": "verified_config_and_tokenizer_only",
+    "error_category": null,
+    "error": null,
+    "tokenizer_class": "XLMRobertaTokenizer",
+    "vocab_size": 250002,
+    "input_shape": [
+      2,
+      11
+    ],
+    "logits_shape": [
+      2,
+      2
+    ],
+    "probs_sample": [
+      [
+        0.5511,
+        0.4489
+      ],
+      [
+        0.5565,
+        0.4435
+      ]
+    ],
+    "total_params": 278045186,
+    "trainable_params": 278045186,
+    "load_seconds": 99.53,
+    "forward_seconds": 0.3422,
+    "warnings": [
+      "UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\\Users\\VIVEK\\.cache\\huggingface\\hub\\models--l3cube-pune--hing-roberta. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.\nTo support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development",
+      "UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\\Users\\VIVEK\\.cache\\huggingface\\hub. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.\nTo support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development"
+    ]
+  },
+  {
+    "short_name": "byt5",
+    "hf_id": "google/byt5-small",
+    "arch": "byt5_encoder_mean_pool",
+    "status": "verified_config_and_tokenizer_only",
+    "error_category": null,
+    "error": null,
+    "tokenizer_class": "ByT5Tokenizer",
+    "vocab_size": 256,
+    "input_shape": [
+      2,
+      37
+    ],
+    "logits_shape": [
+      2,
+      2
+    ],
+    "probs_sample": [
+      [
+        0.2482,
+        0.7518
+      ],
+      [
+        0.1565,
+        0.8435
+      ]
+    ],
+    "total_params": 217660418,
+    "trainable_params": 217660418,
+    "load_seconds": 21.78,
+    "forward_seconds": 0.8383,
+    "warnings": [
+      "UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\\Users\\VIVEK\\.cache\\huggingface\\hub\\models--google--byt5-small. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.\nTo support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development"
+    ]
+  }
+]

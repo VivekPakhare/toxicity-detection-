@@ -1,0 +1,26 @@
+{
+  "model": "mbert",
+  "hf_id": "bert-base-multilingual-cased",
+  "arch": "auto_seq_cls",
+  "training": "clean",
+  "seed": 13,
+  "device": "cpu",
+  "epochs": 1,
+  "batch_size": 8,
+  "lr": 2e-05,
+  "max_length": 128,
+  "threshold": 0.5,
+  "train_rows": 32,
+  "val_rows": 16,
+  "class_weights": [
+    1.0,
+    1.0
+  ],
+  "total_params": 177854978,
+  "trainable_params": 177854978,
+  "best_epoch": 1,
+  "best_val_macro_f1": 0.563636,
+  "total_elapsed_seconds": 71.48,
+  "max_train_rows": 32,
+  "max_val_rows": 16
+}

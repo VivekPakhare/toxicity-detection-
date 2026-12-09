@@ -1,0 +1,27 @@
+{
+  "mbert__clean__13": {
+    "stage": 1,
+    "model": "mbert",
+    "training": "clean",
+    "seed": 13,
+    "status": "completed",
+    "train_action": "reused_checkpoint",
+    "best_val_macro_f1": 0.563636,
+    "pred_stats": {
+      "model": "mbert",
+      "training": "clean",
+      "seed": 13,
+      "files_written": 1,
+      "files_skipped": 1,
+      "rows_predicted": 64,
+      "elapsed_seconds": 11.35,
+      "rows_per_second": 5.64
+    },
+    "elapsed_seconds": 12.76,
+    "resources": {
+      "ram_used_gb": 4.91,
+      "ram_available_gb": 2.96,
+      "cuda_available": false
+    }
+  }
+}
