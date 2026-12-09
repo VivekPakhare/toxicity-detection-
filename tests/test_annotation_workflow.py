@@ -147,6 +147,54 @@ class TestAnnotationWorkflow(unittest.TestCase):
             self.assertEqual(dbl_df["both_annotated"].tolist(), [20, 20, 20])
             self.assertEqual(dbl_df["exact_agree"].tolist(), [19, 19, 19])
 
+    def test_reviewed_tasks_abc_complete_and_double_annotator2_unfabricated(self):
+        reviewed_tasks = [
+            "A1_natural_hasoc2021",
+            "A2_natural_hifox",
+            "A3_natural_indohatespeech",
+            "B_generator_validation",
+            "C_detector_validation",
+        ]
+        summary_df, dbl_df = summarize_all(ROOT, update_tracker=False)
+        sub = summary_df[summary_df["task_id"].isin(reviewed_tasks)]
+        self.assertTrue((sub["completion_pct"] == 100.0).all())
+        self.assertTrue((sub["annotator"] == "ai_review_2026-12-09").all())
+        # Second-annotator sheets must remain unpopulated (zero fabricated agreement)
+        self.assertEqual(dbl_df["both_annotated"].tolist(), [0, 0, 0])
+        for rel in [
+            "detector_check_sample.csv",
+            "generator_validation_sample.csv",
+            "natural_annotation_hasoc2021.csv",
+            "natural_annotation_hifox.csv",
+            "natural_annotation_indohatespeech.csv",
+            "prism_label_audit_sample.csv",
+        ]:
+            self.assertTrue((ROOT / "annotation" / "backups" / rel).exists())
+
+    def test_task_d_prism_audit_populated_and_tracker_distinguishes_ai_from_human(self):
+        summary_df, _ = summarize_all(ROOT, update_tracker=False)
+        ai_tasks = summary_df[summary_df["annotator"].str.lower().str.startswith("ai_")]
+        self.assertTrue((ai_tasks["status"] == "AI_AUDITED_NEEDS_HUMAN").all())
+        d_row = summary_df[summary_df["task_id"] == "D_prism_label_audit"].iloc[0]
+        self.assertEqual(int(d_row["row_count"]), 150)
+        self.assertEqual(int(d_row["annotated_rows"]), 150)
+        self.assertEqual(d_row["annotator"], "ai_audit_2026-12-09")
+        self.assertEqual(d_row["status"], "AI_AUDITED_NEEDS_HUMAN")
+
+        tracker_df = pd.read_csv(ROOT / "annotation" / "tracker.csv", encoding="utf-8", dtype=str, keep_default_na=False)
+        tr_d = tracker_df[tracker_df["task_id"] == "D_prism_label_audit"].iloc[0]
+        self.assertEqual(tr_d["status"], "AI_AUDITED_NEEDS_HUMAN")
+        self.assertEqual(tr_d["annotator"], "ai_audit_2026-12-09")
+
+        prism_df = pd.read_csv(
+            ROOT / "annotation" / "tasks" / "prism_label_audit_sample.csv",
+            encoding="utf-8",
+            dtype=str,
+            keep_default_na=False,
+        )
+        self.assertTrue(prism_df["notes"].str.startswith("[AI_AUDIT]").all())
+        self.assertTrue((prism_df["my_label"] == "").all())
+
 
 if __name__ == "__main__":
     unittest.main()

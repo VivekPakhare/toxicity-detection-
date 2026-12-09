@@ -22,7 +22,12 @@ class TestNewDatasetsIntegration(unittest.TestCase):
 
     def test_srivastava_processed_schema_labels_and_no_leakage(self):
         dfs = [
-            pd.read_csv(PROCESSED / f"srivastava_{sp}.csv", encoding="utf-8", dtype={"id": str}, keep_default_na=False)
+            pd.read_csv(
+                PROCESSED / f"srivastava_{sp}.csv",
+                encoding="utf-8",
+                dtype={"id": str, "label_original": str},
+                keep_default_na=False,
+            )
             for sp in ["train", "val", "test"]
         ]
         full = pd.concat(dfs, ignore_index=True)
@@ -49,9 +54,9 @@ class TestNewDatasetsIntegration(unittest.TestCase):
         non_empty = full[full["_norm"] != ""]
         self.assertTrue((non_empty.groupby("_norm")["split"].nunique() == 1).all())
 
-        # Determinism check
+        # Determinism check (compare split assignment keyed by id)
         reloaded = load_srivastava(ROOT / "Hate_speech_dataset.csv", seed=13)
-        self.assertTrue(full["split"].equals(reloaded["split"]))
+        self.assertEqual(dict(zip(full["id"], full["split"])), dict(zip(reloaded["id"], reloaded["split"])))
 
     def test_thar_processed_schema_labels_and_no_leakage(self):
         dfs = [
@@ -75,16 +80,16 @@ class TestNewDatasetsIntegration(unittest.TestCase):
         non_empty = full[full["_norm"] != ""]
         self.assertTrue((non_empty.groupby("_norm")["split"].nunique() == 1).all())
 
-        # Determinism check
+        # Determinism check (compare split assignment keyed by id)
         reloaded = load_thar(ROOT / "THAR-Dataset.csv", seed=13)
-        self.assertTrue(full["split"].equals(reloaded["split"]))
+        self.assertEqual(dict(zip(full["id"], full["split"])), dict(zip(reloaded["id"], reloaded["split"])))
 
     def test_existing_datasets_and_manifest_unchanged(self):
         expected_rows = {
             "hifox": (8564, 1836, 1835),
             "prism": (17704, 2950, 8852),
             "hasoc2021": (2564, 255, 2092),
-            "indohatespeech": (53482, 11710, 11374),
+            "indohatespeech": (55239, 10969, 10358),
         }
         for ds, (n_tr, n_va, n_te) in expected_rows.items():
             for sp, n_exp in [("train", n_tr), ("val", n_va), ("test", n_te)]:

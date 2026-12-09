@@ -1,7 +1,12 @@
-# Model weights
+# Model weights & checkpoints
 *.pt
 *.bin
 *.safetensors
+models/
+models_smoke/
+checkpoints/
+results/preds_smoke/
+results/eval_smoke/
 
 # Python & environments
 __pycache__/

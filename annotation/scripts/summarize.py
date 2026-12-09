@@ -50,7 +50,13 @@ def summarize_all(root: pathlib.Path = ROOT, update_tracker: bool = False) -> tu
         n_done = int(done_mask.sum())
         pct = round(100.0 * n_done / n_total, 2) if n_total else 0.0
         annotators = sorted({a.strip() for a in df["annotator"] if a.strip()})
-        status = "COMPLETE" if n_done == n_total else ("IN_PROGRESS" if n_done > 0 else "NOT_STARTED")
+        ai_only = bool(annotators) and all(a.lower().startswith("ai_") for a in annotators)
+        if n_done == 0:
+            status = "NOT_STARTED"
+        elif n_done == n_total:
+            status = "AI_AUDITED_NEEDS_HUMAN" if ai_only else "COMPLETE"
+        else:
+            status = "IN_PROGRESS"
 
         tracker_rows.append(
             {

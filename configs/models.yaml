@@ -1,0 +1,67 @@
+# Canonical model registry matching docs/eval_contract.md and configs/config.yaml.
+# Keys must NOT contain double underscores ('__').
+
+models:
+  mbert:
+    hf_name: bert-base-multilingual-cased
+    arch: encoder
+    max_len: 128
+    default_lr: 2.0e-5
+    default_batch_size: 16
+    priority: 3
+    notes: Multilingual BERT cased (encoder baseline)
+
+  xlmr:
+    hf_name: xlm-roberta-base
+    arch: encoder
+    max_len: 128
+    default_lr: 2.0e-5
+    default_batch_size: 16
+    priority: 4
+    notes: XLM-RoBERTa base (encoder baseline)
+
+  muril:
+    hf_name: google/muril-base-cased
+    arch: encoder
+    max_len: 128
+    default_lr: 2.0e-5
+    default_batch_size: 16
+    priority: 1
+    notes: MuRIL base cased (Indian languages pretraining; priority 1)
+
+  hingmbert:
+    hf_name: l3cube-pune/hing-mbert
+    arch: encoder
+    max_len: 128
+    default_lr: 2.0e-5
+    default_batch_size: 16
+    priority: 2
+    notes: L3Cube Hing-mBERT (Hinglish-pretrained; priority 2)
+
+  hingroberta:
+    hf_name: l3cube-pune/hing-roberta
+    arch: encoder
+    max_len: 128
+    default_lr: 2.0e-5
+    default_batch_size: 16
+    priority: 5
+    notes: L3Cube Hing-RoBERTa (Hinglish-pretrained)
+
+  byt5:
+    hf_name: google/byt5-small
+    arch: t5_encoder_cls
+    max_len: 384
+    default_lr: 1.0e-4
+    default_batch_size: 8
+    priority: 6
+    notes: Byte-level T5 encoder + masked mean pooling + linear head
+
+aliases:
+  hing_mbert: hingmbert
+  hing_roberta: hingroberta
+
+prompt_baselines:
+  llm_prompt:
+    arch: prompted_llm
+    status: pending_separate_track
+    notes: One prompted LLM baseline handled in separate prompting pipeline (not AutoModelForSequenceClassification fine-tuning)
