@@ -1,7 +1,11 @@
 torch
-transformers
-datasets
-sentencepiece
+scikit-learn==1.5.2
+pandas==2.2.3
+PyYAML==6.0.2
+transformers==4.44.2
+datasets==2.21.0
+accelerate==0.34.2
+sentencepiece==0.2.0
 shap
 lime
 fastapi

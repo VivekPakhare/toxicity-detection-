@@ -1,4 +1,8 @@
-"""Model registry, ByT5 encoder-pooling classifier, and checkpoint helpers."""
+"""Legacy model helpers retained for callers of the pre-Colab training API.
+
+The active pipeline uses ``src.train.modeling`` and ``configs/models.yaml``.
+Do not use this module to configure or start new training runs.
+"""
 
 from __future__ import annotations
 

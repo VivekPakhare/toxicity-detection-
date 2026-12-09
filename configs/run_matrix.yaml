@@ -1,0 +1,42 @@
+# Experiment matrix configuration (aligned with configs/config.yaml & docs/eval_contract.md)
+seeds:
+  - 13
+  - 42
+  - 2026
+
+dataset: hifox
+regimes:
+  - clean
+  - augA
+  - augAll
+
+# Minimum priority fallback order if Colab GPU quota/memory is constrained
+priority_models:
+  - muril
+  - hingmbert
+  - mbert
+
+all_finetune_models:
+  - muril
+  - hingmbert
+  - mbert
+  - xlmr
+  - hingroberta
+  - byt5
+
+stages:
+  stage1:
+    description: Priority baseline clean training (seed 13)
+    seeds: [13]
+    regimes: [clean]
+    models: [muril, hingmbert, mbert, xlmr, hingroberta, byt5]
+  stage2:
+    description: Noise-augmented training regimes (seed 13)
+    seeds: [13]
+    regimes: [augA, augAll]
+    models: [muril, hingmbert, mbert, xlmr, hingroberta, byt5]
+  stage3:
+    description: Multi-seed replication across all regimes and models
+    seeds: [42, 2026]
+    regimes: [clean, augA, augAll]
+    models: [muril, hingmbert, mbert, xlmr, hingroberta, byt5]
