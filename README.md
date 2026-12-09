@@ -48,6 +48,12 @@ B.Tech NLP project studying the robustness of Hinglish (Romanized Hindi-English 
    python -m src.train.classical
    python -m src.eval.run --preds results/preds --out results/eval
    ```
+10. Task 1B — build, audit, and analyze noise for `thar` and `srivastava` only (without regenerating frozen datasets):
+   ```powershell
+   python -m src.data.build --datasets thar srivastava
+   python -m src.data.audit --new-only
+   python -m src.noise.run --new-only
+   ```
 
 ## Folder Map
 

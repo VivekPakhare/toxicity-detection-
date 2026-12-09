@@ -1,0 +1,16 @@
+dataset_a,dataset_b,shared_unique_texts,matching_rows_in_a,matching_rows_in_b
+hifox,prism,0,0,0
+hifox,hasoc2021,0,0,0
+hifox,indohatespeech,0,0,0
+hifox,thar,0,0,0
+hifox,srivastava,0,0,0
+prism,hasoc2021,1,1,1
+prism,indohatespeech,30,30,184
+prism,thar,0,0,0
+prism,srivastava,4322,4336,4342
+hasoc2021,indohatespeech,64,109,5717
+hasoc2021,thar,0,0,0
+hasoc2021,srivastava,26,57,71
+indohatespeech,thar,0,0,0
+indohatespeech,srivastava,117,7179,239
+thar,srivastava,0,0,0

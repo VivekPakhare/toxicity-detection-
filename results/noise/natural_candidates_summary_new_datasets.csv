@@ -1,0 +1,3 @@
+dataset,test_rows,total_candidates,hate_0,hate_1,reaches_150_both_classes,det_elongation,det_masking,det_leet,det_script_mix,det_spelling_variant,det_emoji_glued
+thar,1733,453,210,243,True,24,1,1,61,292,100
+srivastava,1436,239,129,110,True,34,0,1,4,154,58

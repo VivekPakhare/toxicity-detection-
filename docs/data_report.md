@@ -80,11 +80,46 @@ Generated from `python -m src.data.build --all` and `python -m src.data.audit --
 
 ---
 
+## 5. THAR (`thar`, Task 1B)
+
+- **Source**: YouTube Targeted Hate Speech Against Religion (`datasets/THAR-Dataset.csv`, Sharma et al., 2024 ACM TALLIP / `aakash-dl/THAR`).
+- **Size**: `11,549` usable rows (`0` dropped, `0` empty rows). SubTask1: `Non-AntiReligion=6,095`, `AntiReligion=5,454` (`47.22%` hate). SubTask2 (`targeted_religion`): `Islam=3,714`, `Hinduism=1,349`, `Christianity=391`, `None=6,095`.
+- **Splits**: No official splits in CSV; created `70/15/15` stratified split (`seed=13`) grouped by normalized text — `train`: `8,084` (hate `47.23%`), `val`: `1,732` (hate `47.23%`), `test`: `1,733` (hate `47.20%`).
+- **Label definition (dataset's own columns, `THAR-Dataset.csv`)**:
+  - `SubTask1 == "Non-AntiReligion"` mapped to `hate=0`.
+  - `SubTask1 == "AntiReligion"` mapped to `hate=1`.
+  - `SubTask2` preserved as `targeted_religion` (trailing whitespace stripped on `'Christianity '`).
+- **Text present**: Yes (`Comment` column; cleaned `n_words` mean `24.7–26.2`, median `16.0`, `n_chars` mean `123.1–131.4`).
+- **Preprocessing already applied**: Minimal raw social noise (`2,801` / `24.25%` lowercase-only, `2,093` / `18.12%` Unicode emoji, `12` `@handles`, `17` `#hashtags`, `0` URLs, `0` angle-bracket tags).
+- **Script & `lang_flag` distribution**: `roman_hinglish=55.53%`, `devanagari_or_mixed=23.11%`, `roman_ambiguous=15.08%`, `roman_likely_english=6.25%`, `no_letters=0.03%`.
+- **Problems & findings**:
+  - Cleanest natural-noise profile of any dataset in the project (`17.47%` `spelling_variant`, `1.49%` `char_any`, `2.79%` `allcaps`, `18.25%` `emoji`, `5.87%` `emoji_glued`, `4.06%` `script_mix`), `0` label conflicts, `0` cross-split duplicates, and non-significant hate-noise Fisher association (`OR=1.323, p=0.0955`).
+  - **Zero** overlap (`0` shared normalized texts) with all 5 other labelled datasets (`hifox`, `prism`, `hasoc2021`, `indohatespeech`, `srivastava`).
+  - Domain is scoped specifically to targeted religious hate, and annotator-agreement columns mentioned in the paper are absent from `THAR-Dataset.csv`.
+
+---
+
+## 6. Srivastava et al. 2021 (`srivastava` / `Hate_speech_dataset.csv`, Task 1B)
+
+- **Source**: Unattributed Kaggle/GitHub compilation (`datasets/Hate_speech_dataset.csv`), identified empirically as **Srivastava et al. (2021)** (*"Role of Artificial Intelligence in Detection of Hateful Speech for Hinglish Data on Social Media"*, Springer; repo `bhargavyagnik`).
+- **Size**: `9,748` raw rows -> `49` dropped (`48` missing labels + `1` empty comment with label `'3'`) -> **`9,699`** usable rows (`5,807` non-hate / `3,892` hate, `40.13%` hate).
+- **Splits**: No official splits; created `70/15/15` stratified split (`seed=13`) grouped by normalized text — `train`: `6,811` (`40.02%` hate), `val`: `1,452` (`40.08%` hate), `test`: `1,436` (`40.67%` hate).
+- **Label definition & evidence**: Integer string codes `0..5` arranged in contiguous index blocks match Srivastava et al.'s three languages × binary labels (`dataset_lang_label`): `0`=English Non-Hate (`2,195`), `1`=English Hate (`1,185`), `2`=Hinglish Non-Hate (`3,571`), `3`=Hinglish Hate (`2,665` usable), `4`=Hindi Devanagari Non-Hate (`41`), `5`=Hindi Devanagari Hate (`42`).
+- **Text present**: Yes (`comment` column; cleaned `n_words` mean `17.1–17.4`, median `14.0`).
+- **Preprocessing already applied**: None (`13.91%` lowercase-only, `6.67%` `@handles`, `4.16%` `#hashtags`, `3.73%` URLs, `12.74%` Unicode emoji, `0` angle-bracket tags).
+- **Problems found**:
+  - **Critical overlap with PRISM**: `4,322` unique normalized texts are shared between `srivastava` and `prism` (`4,336` PRISM rows / `4,342` `srivastava` rows — over `90%` of PRISM's `4,774` `lang=hinglish` rows, with `99.9%` label agreement on shared Hinglish items). Mixing `srivastava` and `prism` across train/test causes severe leakage.
+  - `282` within-split duplicate rows, `67` `label_conflict` rows, `41` `is_empty` rows after tag/social cleaning, and `348` (`3.59%`) `no_letters` rows (`8.05%` hate rate).
+
+---
+
 ## Comparison Table
 
 | dataset | rows | splits | hate rate | share of `roman_hinglish` | duplicates / leakage | main issues | recommended role |
 | :--- | ---: | :--- | ---: | ---: | :--- | :--- | :--- |
 | HiFoX | 12,235 | official (`8,564 / 1,836 / 1,835`) | 43.96% | 95.28% | 30 in-split, 24 cross-split, 0 conflicts | Pre-normalized (`<user>`, `<laugh>`, 100% lowercase); Fair Use permission needed to publish | **primary** |
-| PRISM | 29,506 | official (`17,704 / 2,950 / 8,852`) | 46.45% (`38.98%` in `lang=hinglish`) | 12.09% (`74.72%` est. in Hinglish subset) | 10 in-split, 18 cross-split, 8 conflicts | Mixed EN/HI/Hinglish; incomplete preprocessing; unverified label quality | **secondary** (Hinglish subset after human audit) |
+| PRISM | 29,506 | official (`17,704 / 2,950 / 8,852`) | 46.45% (`38.98%` in `lang=hinglish`) | 12.09% (`74.72%` est. in Hinglish subset) | 10 in-split, 18 cross-split, 8 conflicts | Mixed EN/HI/Hinglish; incomplete preprocessing; unverified label quality; `4,322` overlap with `srivastava` | **secondary** (Hinglish subset after human audit) |
 | HASOC 2021 | 4,911 | `train 2,564 / val 255 / test 2,092` (conv-grouped) | 47.77% | 13.46% | 37 in-split, 4 cross-split, 6 conflicts | Small val (`6` convs); context-dependent labels; many English/short replies | **secondary** (real noise & context eval) |
 | Indo-HateSpeech | 76,566 | `55,239 / 10,969 / 10,358` (norm-grouped) | 17.93% | 17.42% | 24,256 in-split (`31.7%`), 0 cross-split, 150 conflicts | Massive spam/duplication; `20.2%` `no_letters`; `HSN` vs `73,868` confirmation needed; no licence | **audit-only** |
+| THAR | 11,549 | `8,084 / 1,732 / 1,733` (norm-grouped) | 47.22% | 55.53% (`+23.11%` devanagari/mixed) | 2 in-split, 0 cross-split, 0 conflicts | Scoped to anti-religious hate; annotator agreement columns absent in CSV; no local licence file | **secondary** (best natural-noise eval; zero overlap) |
+| Srivastava (`Hate_speech_dataset`) | 9,699 | `6,811 / 1,452 / 1,436` (norm-grouped) | 40.13% (`42.68%` in Hinglish) | 45.19% | 282 in-split, 0 cross-split, 67 conflicts; `4,322` shared with PRISM | `>90%` Hinglish overlap with PRISM (leakage risk); 49 dropped rows; unattributed CSV | **audit-only** (drop if PRISM kept) |

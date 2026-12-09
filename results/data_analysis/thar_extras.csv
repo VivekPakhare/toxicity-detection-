@@ -1,0 +1,4 @@
+split,rows,hate_1_AntiReligion,hate_0_NonAntiReligion,Islam,Hinduism,Christianity,None
+train,8084,3818,4266,2597,942,279,4266
+val,1732,818,914,556,202,60,914
+test,1733,818,915,561,205,52,915

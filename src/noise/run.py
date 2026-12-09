@@ -360,10 +360,15 @@ def build_noise_rates_yaml(datasets_tv: dict[str, pd.DataFrame]) -> dict[str, ob
     return payload
 
 
-def export_detector_check_sample(datasets_tv: dict[str, pd.DataFrame], seed: int) -> pd.DataFrame:
-    """Sample 15 random flagged examples per detector per dataset (HiFoX, HASOC, Indo usable)."""
+def export_detector_check_sample(
+    datasets_tv: dict[str, pd.DataFrame],
+    seed: int,
+    datasets: list[str] | None = None,
+) -> pd.DataFrame:
+    """Sample 15 random flagged examples per detector per dataset."""
     rows: list[dict[str, object]] = []
-    for ds in ["hifox", "hasoc2021", "indohatespeech"]:
+    ds_list = datasets if datasets is not None else ["hifox", "hasoc2021", "indohatespeech"]
+    for ds in ds_list:
         df = datasets_tv[ds]
         for det in SAMPLE_DETECTORS:
             flagged = df[df[f"det_{det}"]]
@@ -387,11 +392,15 @@ def export_detector_check_sample(datasets_tv: dict[str, pd.DataFrame], seed: int
     return pd.DataFrame(rows)
 
 
-def export_natural_candidates(vocabs: dict[str, set[str]]) -> pd.DataFrame:
+def export_natural_candidates(
+    vocabs: dict[str, set[str]],
+    datasets: list[str] | None = None,
+) -> pd.DataFrame:
     """Export TEST-split natural noise candidates per dataset and print class/detector counts."""
     DATA_NOISE_DIR.mkdir(parents=True, exist_ok=True)
     summary_rows: list[dict[str, object]] = []
-    for ds in ["hifox", "hasoc2021", "prism", "indohatespeech"]:
+    ds_list = datasets if datasets is not None else ["hifox", "hasoc2021", "prism", "indohatespeech"]
+    for ds in ds_list:
         test_df = annotate_detectors(load_dataset_splits(ds, ["test"], usable_indo=True), leet_vocab=vocabs[ds])
         mask = pd.Series(False, index=test_df.index)
         for det in NATURAL_DETECTORS:
@@ -432,15 +441,97 @@ def export_natural_candidates(vocabs: dict[str, set[str]]) -> pd.DataFrame:
     return pd.DataFrame(summary_rows)
 
 
+def _run_new_datasets(seed: int, lex_df: pd.DataFrame, force: bool) -> None:
+    """Run RQ1 noise prevalence, Fisher hate association, variants, and natural test candidates for THAR & Srivastava."""
+    new_ds = ["thar", "srivastava"]
+    targets = [
+        RESULTS_DIR / "new_datasets_prevalence_overall.csv",
+        RESULTS_DIR / "new_datasets_prevalence_by_split.csv",
+        RESULTS_DIR / "new_datasets_prevalence_by_lang_flag.csv",
+        RESULTS_DIR / "new_datasets_class_association.csv",
+        RESULTS_DIR / "new_datasets_spelling_variants_summary.csv",
+        RESULTS_DIR / "detector_check_sample_new_datasets.csv",
+        RESULTS_DIR / "natural_candidates_summary_new_datasets.csv",
+        *(RESULTS_DIR / f"variant_candidates_v2_{ds}.csv" for ds in new_ds),
+        *(DATA_NOISE_DIR / f"natural_candidates_{ds}.csv" for ds in new_ds),
+    ]
+    existing = [p for p in targets if p.exists()]
+    if existing and not force:
+        raise FileExistsError(
+            f"Refusing to overwrite {len(existing)} existing new-dataset noise outputs (pass --force): "
+            f"{existing[0].relative_to(ROOT).as_posix()} ..."
+        )
+
+    raw_tv = {ds: load_dataset_splits(ds, ["train", "val"], usable_indo=False) for ds in new_ds}
+    vocabs = {ds: build_trainval_vocab(df, min_freq=3) for ds, df in raw_tv.items()}
+    datasets_tv = {ds: annotate_detectors(df, leet_vocab=vocabs[ds]) for ds, df in raw_tv.items()}
+
+    sriv_hing = datasets_tv["srivastava"]
+    sriv_hing = sriv_hing[sriv_hing["dataset_lang_label"] == "hinglish"].copy()
+    study_groups = {
+        "thar": datasets_tv["thar"],
+        "srivastava": datasets_tv["srivastava"],
+        "srivastava_hinglish": sriv_hing,
+    }
+
+    prev_overall: list[dict[str, object]] = []
+    prev_split: list[dict[str, object]] = []
+    prev_lang: list[dict[str, object]] = []
+    hate_rows: list[dict[str, object]] = []
+    sp_rows: list[dict[str, object]] = []
+    for label, df in study_groups.items():
+        prev_overall.extend(_prevalence_rows(df, label, []))
+        prev_split.extend(_prevalence_rows(df, label, ["split"]))
+        prev_lang.extend(_prevalence_rows(df, label, ["lang_flag"]))
+        hate_rows.extend(compute_hate_association(df, label))
+        sp_rows.extend(compute_spelling_table(df, label))
+
+    pd.DataFrame(prev_overall).to_csv(RESULTS_DIR / "new_datasets_prevalence_overall.csv", index=False, encoding="utf-8")
+    pd.DataFrame(prev_split).to_csv(RESULTS_DIR / "new_datasets_prevalence_by_split.csv", index=False, encoding="utf-8")
+    pd.DataFrame(prev_lang).to_csv(RESULTS_DIR / "new_datasets_prevalence_by_lang_flag.csv", index=False, encoding="utf-8")
+    pd.DataFrame(hate_rows).to_csv(RESULTS_DIR / "new_datasets_class_association.csv", index=False, encoding="utf-8")
+    pd.DataFrame(sp_rows).to_csv(RESULTS_DIR / "new_datasets_spelling_variants_summary.csv", index=False, encoding="utf-8")
+
+    v2_summary: list[str] = []
+    for ds in new_ds:
+        v2_df = discover_variants_v2(datasets_tv[ds], ds, lex_df)
+        v2_df.to_csv(RESULTS_DIR / f"variant_candidates_v2_{ds}.csv", index=False, encoding="utf-8")
+        corp_g = v2_df[v2_df["source"] == "corpus"]["group_id"].nunique()
+        lex_g = v2_df[v2_df["source"] == "lexicon"]["group_id"].nunique()
+        v2_summary.append(f"{ds}: corpus_groups={corp_g}, lexicon_groups={lex_g}, total_rows={len(v2_df)}")
+
+    export_detector_check_sample(datasets_tv, seed=seed, datasets=new_ds).to_csv(
+        RESULTS_DIR / "detector_check_sample_new_datasets.csv", index=False, encoding="utf-8"
+    )
+    nat_summary = export_natural_candidates(vocabs, datasets=new_ds)
+    nat_summary.to_csv(RESULTS_DIR / "natural_candidates_summary_new_datasets.csv", index=False, encoding="utf-8")
+
+    print("=== NEW DATASETS PREVALENCE OVERALL (TRAIN+VAL) ===")
+    print(pd.DataFrame(prev_overall).to_string(index=False))
+    print("\n=== NEW DATASETS HATE ASSOCIATION (TRAIN+VAL) ===")
+    print(pd.DataFrame(hate_rows).to_string(index=False))
+    print("\n=== NEW DATASETS VARIANT CANDIDATES V2 ===")
+    for line in v2_summary:
+        print(" ", line)
+    print("\n=== NEW DATASETS NATURAL CANDIDATES (TEST ONLY) ===")
+    print(nat_summary.to_string(index=False))
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(description="Run RQ1 noise study on train+val and export natural test candidates.")
-    parser.add_argument("--all", action="store_true", help="Run all RQ1 analyses.")
+    parser.add_argument("--all", action="store_true", help="Run RQ1 analyses on original 4 datasets.")
+    parser.add_argument(
+        "--new-only",
+        action="store_true",
+        help="Run RQ1 noise study on THAR and Srivastava without overwriting existing dataset outputs.",
+    )
+    parser.add_argument("--force", action="store_true", help="Overwrite new-dataset outputs if they exist.")
     args = parser.parse_args()
-    if not args.all:
-        parser.error("Pass --all to run noise analysis.")
+    if not args.all and not args.new_only:
+        parser.error("Pass --all or --new-only to run noise analysis.")
 
     cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
     seed = int(cfg["seeds"][0])
@@ -448,6 +539,9 @@ def main() -> None:
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     lex_df = pd.read_csv(LEXICON_CSV, encoding="utf-8", keep_default_na=False)
+    if args.new_only:
+        _run_new_datasets(seed=seed, lex_df=lex_df, force=args.force)
+        return
 
     raw_tv = {
         "hifox": load_dataset_splits("hifox", ["train", "val"]),

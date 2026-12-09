@@ -1,0 +1,10 @@
+split,dataset_lang_label,rows,hate_0,hate_1,hate_rate
+train,english,2385,1557,828,0.3472
+train,hinglish,4379,2504,1875,0.4282
+train,hindi,47,24,23,0.4894
+val,english,516,334,182,0.3527
+val,hinglish,917,526,391,0.4264
+val,hindi,19,10,9,0.4737
+test,english,479,304,175,0.3653
+test,hinglish,940,541,399,0.4245
+test,hindi,17,7,10,0.5882

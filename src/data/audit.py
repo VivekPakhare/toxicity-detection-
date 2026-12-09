@@ -15,7 +15,8 @@ import sys
 import pandas as pd
 import yaml
 
-from src.data.text_utils import clean_for_flags, normalize_for_dedup
+from src.data.text_utils import HANDLE_RE, HASHTAG_RE, URL_RE, clean_for_flags, normalize_for_dedup
+from src.noise.detect import EMOJI_RE
 from src.utils.seed import set_seed
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -24,6 +25,8 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 OUT_DIR = ROOT / "results" / "data_analysis"
 
 DATASETS = ["hifox", "prism", "hasoc2021", "indohatespeech"]
+NEW_DATASETS = ["thar", "srivastava"]
+ALL_DATASETS = [*DATASETS, *NEW_DATASETS]
 ID_STOPWORDS = {"yang", "dan", "tidak", "ini", "itu", "dengan", "untuk"}
 PT_STOPWORDS = {"nao", "para", "que", "uma", "com", "mais"}
 ALPHA_RE = re.compile(r"[a-z]+")
@@ -210,17 +213,21 @@ def audit_prism(df: pd.DataFrame, seed: int) -> tuple[pd.DataFrame, pd.DataFrame
     return pd.DataFrame(rows), sample
 
 
-def audit_cross_dataset_overlap(all_dfs: dict[str, pd.DataFrame]) -> pd.DataFrame:
+def audit_cross_dataset_overlap(
+    all_dfs: dict[str, pd.DataFrame], datasets: list[str] | None = None
+) -> pd.DataFrame:
     """Count exact normalized text duplicates between every pair of datasets."""
+    ds_order = datasets if datasets is not None else list(all_dfs.keys())
     norm_sets: dict[str, set[str]] = {}
     norm_lists: dict[str, list[str]] = {}
-    for ds, df in all_dfs.items():
+    for ds in ds_order:
+        df = all_dfs[ds]
         norms = [n for n in df["text"].map(lambda t: normalize_for_dedup(t, strip_social=True)) if n]
         norm_lists[ds] = norms
         norm_sets[ds] = set(norms)
 
     rows: list[dict[str, object]] = []
-    for a, b in itertools.combinations(DATASETS, 2):
+    for a, b in itertools.combinations(ds_order, 2):
         shared = norm_sets[a] & norm_sets[b]
         rows_in_a = sum(1 for n in norm_lists[a] if n in shared)
         rows_in_b = sum(1 for n in norm_lists[b] if n in shared)
@@ -252,21 +259,167 @@ def audit_indohatespeech_counts(df: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def audit_preprocessing_artifacts(df: pd.DataFrame, ds_label: str) -> list[dict[str, object]]:
+    """Measure lowercase-only rows, placeholder tags, handles, hashtags, URLs, and emojis."""
+    total = len(df)
+    lowercase_only = non_lowercase = user_tag = other_tag = any_tag = 0
+    has_handle = has_hashtag = has_url = has_emoji = 0
+
+    for raw in df["text"]:
+        if raw == raw.lower():
+            lowercase_only += 1
+        else:
+            non_lowercase += 1
+        tags = TAG_RE.findall(raw)
+        if tags:
+            any_tag += 1
+            if any(t.lower() == "<user>" for t in tags):
+                user_tag += 1
+            if any(t.lower() != "<user>" for t in tags):
+                other_tag += 1
+        if HANDLE_RE.search(raw):
+            has_handle += 1
+        if HASHTAG_RE.search(raw):
+            has_hashtag += 1
+        if URL_RE.search(raw):
+            has_url += 1
+        if EMOJI_RE.search(raw):
+            has_emoji += 1
+
+    metrics = [
+        ("lowercase_only_rows", lowercase_only),
+        ("non_lowercase_rows", non_lowercase),
+        ("rows_with_user_tag", user_tag),
+        ("rows_with_other_angle_tag", other_tag),
+        ("rows_with_any_angle_tag", any_tag),
+        ("rows_with_handle", has_handle),
+        ("rows_with_hashtag", has_hashtag),
+        ("rows_with_url", has_url),
+        ("rows_with_unicode_emoji", has_emoji),
+    ]
+    return [
+        {
+            "dataset": ds_label,
+            "metric": name,
+            "count": val,
+            "share": round(val / total, 4) if total else 0.0,
+        }
+        for name, val in metrics
+    ]
+
+
+def audit_thar(df: pd.DataFrame) -> pd.DataFrame:
+    """THAR targeted-religion counts and hate balance per split."""
+    rows: list[dict[str, object]] = []
+    for sp in ["train", "val", "test"]:
+        sub = df[df["split"] == sp]
+        rows.append(
+            {
+                "split": sp,
+                "rows": len(sub),
+                "hate_1_AntiReligion": int((sub["hate"] == 1).sum()),
+                "hate_0_NonAntiReligion": int((sub["hate"] == 0).sum()),
+                "Islam": int((sub["targeted_religion"] == "Islam").sum()),
+                "Hinduism": int((sub["targeted_religion"] == "Hinduism").sum()),
+                "Christianity": int((sub["targeted_religion"] == "Christianity").sum()),
+                "None": int((sub["targeted_religion"] == "None").sum()),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def audit_srivastava(df: pd.DataFrame) -> pd.DataFrame:
+    """Srivastava (Hate_speech_dataset.csv) language-subblock and label_original breakdown per split."""
+    rows: list[dict[str, object]] = []
+    for sp in ["train", "val", "test"]:
+        sub = df[df["split"] == sp]
+        for lang_lbl in ["english", "hinglish", "hindi"]:
+            lsub = sub[sub["dataset_lang_label"] == lang_lbl]
+            n = len(lsub)
+            h1 = int((lsub["hate"] == 1).sum())
+            rows.append(
+                {
+                    "split": sp,
+                    "dataset_lang_label": lang_lbl,
+                    "rows": n,
+                    "hate_0": int((lsub["hate"] == 0).sum()),
+                    "hate_1": h1,
+                    "hate_rate": round(h1 / n, 4) if n else 0.0,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(description="Audit processed datasets and write summary tables.")
-    parser.add_argument("--all", action="store_true", help="Audit all 4 processed datasets.")
+    parser.add_argument("--all", action="store_true", help="Audit the original 4 processed datasets.")
+    parser.add_argument(
+        "--new-only",
+        action="store_true",
+        help="Audit new datasets (thar, srivastava) plus 6-dataset overlap without modifying existing tables.",
+    )
+    parser.add_argument("--force", action="store_true", help="Overwrite new-dataset audit tables if they exist.")
     args = parser.parse_args()
-    if not args.all:
-        parser.error("Pass --all to audit all datasets.")
+    if not args.all and not args.new_only:
+        parser.error("Pass --all or --new-only to run audit.")
 
     cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
     seed = int(cfg["seeds"][0])
     set_seed(seed)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if args.new_only:
+        targets = [
+            OUT_DIR / "new_datasets_split_summary.csv",
+            OUT_DIR / "new_datasets_lang_flag.csv",
+            OUT_DIR / "new_datasets_overlap.csv",
+            OUT_DIR / "new_datasets_artifacts.csv",
+            OUT_DIR / "thar_extras.csv",
+            OUT_DIR / "srivastava_extras.csv",
+        ]
+        existing = [p for p in targets if p.exists()]
+        if existing and not args.force:
+            raise FileExistsError(
+                f"Refusing to overwrite {len(existing)} existing audit files (pass --force): "
+                f"{existing[0].relative_to(ROOT).as_posix()} ..."
+            )
+
+        all_six = {ds: load_processed_with_flags(ds) for ds in ALL_DATASETS}
+        new_only_dfs = {ds: all_six[ds] for ds in NEW_DATASETS}
+        split_summary = audit_split_summary(new_only_dfs)
+        lang_dist = audit_lang_flags(new_only_dfs)
+        overlap_df = audit_cross_dataset_overlap(all_six, ALL_DATASETS)
+        artifact_rows: list[dict[str, object]] = []
+        for ds in NEW_DATASETS:
+            artifact_rows.extend(audit_preprocessing_artifacts(all_six[ds], ds))
+        artifacts_df = pd.DataFrame(artifact_rows)
+        thar_df = audit_thar(all_six["thar"])
+        sriv_df = audit_srivastava(all_six["srivastava"])
+
+        split_summary.to_csv(OUT_DIR / "new_datasets_split_summary.csv", index=False, encoding="utf-8")
+        lang_dist.to_csv(OUT_DIR / "new_datasets_lang_flag.csv", index=False, encoding="utf-8")
+        overlap_df.to_csv(OUT_DIR / "new_datasets_overlap.csv", index=False, encoding="utf-8")
+        artifacts_df.to_csv(OUT_DIR / "new_datasets_artifacts.csv", index=False, encoding="utf-8")
+        thar_df.to_csv(OUT_DIR / "thar_extras.csv", index=False, encoding="utf-8")
+        sriv_df.to_csv(OUT_DIR / "srivastava_extras.csv", index=False, encoding="utf-8")
+
+        print("=== NEW DATASETS SPLIT SUMMARY ===")
+        print(split_summary.to_string(index=False))
+        print("\n=== NEW DATASETS LANG FLAG DISTRIBUTION ===")
+        print(lang_dist.to_string(index=False))
+        print("\n=== NEW DATASETS PREPROCESSING ARTIFACTS ===")
+        print(artifacts_df.to_string(index=False))
+        print("\n=== THAR EXTRAS ===")
+        print(thar_df.to_string(index=False))
+        print("\n=== SRIVASTAVA EXTRAS ===")
+        print(sriv_df.to_string(index=False))
+        print("\n=== 6-DATASET CROSS-DATASET OVERLAP ===")
+        print(overlap_df.to_string(index=False))
+        return
+
     all_dfs = {ds: load_processed_with_flags(ds) for ds in DATASETS}
 
     split_summary = audit_split_summary(all_dfs)

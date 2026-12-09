@@ -7,6 +7,7 @@ Run with:
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import pathlib
 import re
@@ -19,8 +20,11 @@ from typing import Any
 import pandas as pd
 import yaml
 
+from src.data.text_utils import compute_text_flags, load_word_list
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PATHS_CONFIG = ROOT / "configs" / "paths.yaml"
+WORDS_PATH = ROOT / "configs" / "hindi_roman_words.txt"
 OUTPUT_MD = ROOT / "docs" / "dataset_inventory.md"
 LFS_PREFIX = "version https://git-lfs"
 MAX_EXAMPLE_LEN = 100
@@ -213,6 +217,25 @@ def inventory_hasoc(base: pathlib.Path) -> tuple[list[str], dict[str, str]]:
 
 def inventory_bohra(base: pathlib.Path) -> tuple[list[str], dict[str, str]]:
     """Inspect Bohra et al. 2018 repository (IDs-only check)."""
+    tsv = base / "id_annotated.tsv"
+    if not tsv.exists():
+        lines = [
+            "## 2. Bohra et al. 2018 (`HateSpeech-Hindi-English-Code-Mixed-Social-Media-Text`)",
+            "",
+            "- **Disk status**: Raw folder not present under `datasets/` in current workspace (previously audited prior to Task 1B).",
+            "- **Prior audit summary**: 11 files (`id_annotated.tsv` 4,114 IDs, Normal Speech=2585, Hate Speech=1529; GPLv3; **BLOCKER**: tweet text absent, IDs only).",
+            "",
+        ]
+        summary = {
+            "Dataset": "Bohra et al. 2018",
+            "Files": "Not on disk (prev: 11)",
+            "Rows per split": "4114 IDs (prior audit)",
+            "Text present": "No (IDs only)",
+            "Labels": "Normal Speech=2585, Hate Speech=1529",
+            "Licence notes": "LICENSE (GPLv3); tweet text on request",
+        }
+        return lines, summary
+
     scan = scan_files(base)
     file_list = [f"`{p.relative_to(base).as_posix()}` ({fmt_size(p.stat().st_size)})" for p in scan["files"]]
 
@@ -464,8 +487,195 @@ def inventory_indo(base: pathlib.Path) -> tuple[list[str], dict[str, str]]:
     return lines, summary
 
 
+def _sha256_file(path: pathlib.Path) -> str:
+    """Compute hex SHA-256 digest of a file."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _detect_encoding_and_delim(path: pathlib.Path) -> tuple[str, str]:
+    """Detect UTF-8 vs cp1252 encoding and delimiter cleanly."""
+    raw = path.read_bytes()
+    try:
+        sample_txt = raw.decode("utf-8")
+        encoding = "utf-8"
+    except UnicodeDecodeError:
+        sample_txt = raw.decode("cp1252")
+        encoding = "cp1252"
+    first_line = sample_txt.splitlines()[0] if sample_txt else ""
+    delim = "\t" if "\t" in first_line and "," not in first_line else ","
+    return encoding, delim
+
+
+def _inspect_tabular_text_stats(
+    df: pd.DataFrame,
+    text_col: str,
+) -> dict[str, Any]:
+    """Compute cleaned text lengths, script/lang_flag shares, duplicates, empty, and broken rows."""
+    hindi_words = load_word_list(WORDS_PATH)
+    raw_texts = df[text_col].fillna("").astype(str).tolist()
+    flags = [compute_text_flags(t, hindi_words) for t in raw_texts]
+    flags_df = pd.DataFrame(flags)
+
+    empty_rows = sum(1 for t in raw_texts if not t.strip())
+    exact_dup_extra = int(df[text_col].dropna().duplicated().sum())
+    mojibake_rows = sum(1 for t in raw_texts if "\ufffd" in t or "Ã" in t)
+    ellipsis_rows = sum(1 for t in raw_texts if t.rstrip().endswith(("...", "…")))
+    multiline_rows = sum(1 for t in raw_texts if "\n" in t or "\r" in t)
+
+    n_words = flags_df["n_words"]
+    n_chars = flags_df["n_chars"]
+    script_counts = flags_df["script"].value_counts().to_dict()
+    lang_counts = flags_df["lang_flag"].value_counts().to_dict()
+    return {
+        "n_rows": len(df),
+        "empty_rows": empty_rows,
+        "exact_dup_extra": exact_dup_extra,
+        "mojibake_rows": mojibake_rows,
+        "ellipsis_rows": ellipsis_rows,
+        "multiline_rows": multiline_rows,
+        "words_mean": float(n_words.mean()),
+        "words_median": float(n_words.median()),
+        "words_min": int(n_words.min()),
+        "words_max": int(n_words.max()),
+        "chars_mean": float(n_chars.mean()),
+        "chars_median": float(n_chars.median()),
+        "chars_min": int(n_chars.min()),
+        "chars_max": int(n_chars.max()),
+        "script_counts": script_counts,
+        "lang_counts": lang_counts,
+    }
+
+
+def inventory_thar(file_path: pathlib.Path) -> tuple[list[str], dict[str, str]]:
+    """Inspect datasets/THAR-Dataset.csv."""
+    encoding, delim = _detect_encoding_and_delim(file_path)
+    df_raw = pd.read_csv(file_path, encoding=encoding, dtype=str, keep_default_na=False)
+    df_typed = pd.read_csv(file_path, encoding=encoding)
+    stats = _inspect_tabular_text_stats(df_raw, "Comment")
+
+    missing = {col: int((df_raw[col].str.strip() == "").sum()) for col in df_raw.columns}
+    none_subtask2 = int((df_raw["SubTask2"].str.strip() == "None").sum())
+    sub1 = df_raw["SubTask1"].value_counts().to_dict()
+    sub2 = df_raw["SubTask2"].value_counts().to_dict()
+    dtypes = {col: str(dt) for col, dt in df_typed.dtypes.items()}
+
+    examples = [
+        clip(f"[{r.SubTask1}/{r.SubTask2.strip()}] {r.Comment}")
+        for r in df_raw.head(3).itertuples(index=False)
+    ]
+    nearby = [p.name for p in sorted(file_path.parent.iterdir()) if "thar" in p.name.lower() and p != file_path]
+
+    n = len(df_raw)
+    script_str = ", ".join(f"{k}={v} ({v / n:.1%})" for k, v in stats["script_counts"].items())
+    lang_str = ", ".join(f"{k}={v} ({v / n:.1%})" for k, v in stats["lang_counts"].items())
+
+    lines = [
+        "## 6. THAR (`thar`, Task 1B)",
+        "",
+        f"- **File**: `{file_path.relative_to(ROOT).as_posix()}` ({fmt_size(file_path.stat().st_size)}, sha256=`{_sha256_file(file_path)}`)",
+        f"- **Encoding & delimiter**: `{encoding}`, delimiter=`{delim}`",
+        f"- **Rows & columns**: **{n}** rows, **{len(df_raw.columns)}** columns={list(df_raw.columns)}; dtypes={dtypes}",
+        f"- **Missing values**: raw blanks={missing}; literal `'None'` in `SubTask2`={none_subtask2} (treated as NaN if `keep_default_na=True`).",
+        f"- **Label columns**: `SubTask1`={sub1}; `SubTask2`={sub2}.",
+        f"- **Text & ID/split columns**: Text=`Comment` (**Text present: Yes**); ID=`Identifier` ({df_raw['Identifier'].nunique()} unique); official splits=none found; annotator-agreement columns=none found in CSV.",
+        f"- **Length stats (cleaned)**: `n_words` mean={stats['words_mean']:.2f}, median={stats['words_median']:.1f}, min={stats['words_min']}, max={stats['words_max']}; `n_chars` mean={stats['chars_mean']:.2f}, median={stats['chars_median']:.1f}, max={stats['chars_max']}.",
+        f"- **Script & `lang_flag` shares**: script={{{script_str}}}; lang_flag={{{lang_str}}}.",
+        f"- **Data quality**: empty={stats['empty_rows']}, exact_dup_extra={stats['exact_dup_extra']}, mojibake={stats['mojibake_rows']}, trailing_ellipsis={stats['ellipsis_rows']}, multiline={stats['multiline_rows']}.",
+        f"- **Licence / README nearby**: {'none found' if not nearby else nearby} (Sharma et al., 2024 ACM TALLIP / GitHub `aakash-dl/THAR`).",
+        "- **Example rows** (truncated <=100 chars):",
+        *[f"  - `{ex}`" for ex in examples],
+        "",
+    ]
+    summary = {
+        "Dataset": "THAR (Task 1B)",
+        "Files": "1 (THAR-Dataset.csv)",
+        "Rows per split": f"{n} rows (no official splits)",
+        "Text present": "Yes",
+        "Labels": ", ".join(f"{k}={v}" for k, v in sub1.items()),
+        "Licence notes": "none found in datasets/",
+    }
+    return lines, summary
+
+
+def inventory_srivastava(file_path: pathlib.Path) -> tuple[list[str], dict[str, str]]:
+    """Inspect datasets/Hate_speech_dataset.csv (Srivastava et al., 2021 compilation)."""
+    encoding, delim = _detect_encoding_and_delim(file_path)
+    df_raw = pd.read_csv(file_path, encoding=encoding, dtype=str, keep_default_na=False)
+    df_typed = pd.read_csv(file_path, encoding=encoding)
+    stats = _inspect_tabular_text_stats(df_raw, "comment")
+
+    missing = {col: int((df_raw[col].str.strip() == "").sum()) for col in df_raw.columns}
+    lbl_counts = df_raw["label"].str.strip().replace("", "(missing)").value_counts().to_dict()
+    dtypes = {col: str(dt) for col, dt in df_typed.dtypes.items()}
+    usable_rows = int(((df_raw["comment"].str.strip() != "") & (df_raw["label"].str.strip() != "")).sum())
+
+    examples = [
+        clip(f"[lbl={r.label}] {r.comment}")
+        for r in df_raw[df_raw["label"].str.strip().isin(["2", "3", "4"])].head(3).itertuples(index=False)
+    ]
+    n = len(df_raw)
+    script_str = ", ".join(f"{k}={v} ({v / n:.1%})" for k, v in stats["script_counts"].items())
+    lang_str = ", ".join(f"{k}={v} ({v / n:.1%})" for k, v in stats["lang_counts"].items())
+
+    lines = [
+        "## 7. Srivastava et al. 2021 Compilation (`srivastava` / `Hate_speech_dataset.csv`, Task 1B)",
+        "",
+        f"- **File**: `{file_path.relative_to(ROOT).as_posix()}` ({fmt_size(file_path.stat().st_size)}, sha256=`{_sha256_file(file_path)}`)",
+        f"- **Encoding & delimiter**: `{encoding}`, delimiter=`{delim}` (404 multiline tweets; 10,645 physical CSV lines).",
+        f"- **Rows & columns**: **{n}** rows (**{usable_rows}** usable labeled non-empty; 49 dropped: 48 missing label, 1 empty text with label `'3'`), **{len(df_raw.columns)}** columns={list(df_raw.columns)}; dtypes={dtypes}.",
+        f"- **Missing values**: raw blanks={missing}.",
+        f"- **Label column**: `label`={lbl_counts} (`0`=English Non-Hate, `1`=English Hate, `2`=Hinglish Non-Hate, `3`=Hinglish Hate, `4`=Hindi Non-Hate, `5`=Hindi Hate).",
+        "- **Text & ID/split columns**: Text=`comment` (**Text present: Yes**); no ID, language, source, or split columns.",
+        f"- **Length stats (all raw cleaned)**: `n_words` mean={stats['words_mean']:.2f}, median={stats['words_median']:.1f}, min={stats['words_min']}, max={stats['words_max']}; `n_chars` mean={stats['chars_mean']:.2f}, median={stats['chars_median']:.1f}, max={stats['chars_max']}.",
+        f"- **Script & `lang_flag` shares (all 9,748)**: script={{{script_str}}}; lang_flag={{{lang_str}}}.",
+        f"- **Data quality**: empty={stats['empty_rows']}, exact_dup_extra={stats['exact_dup_extra']}, mojibake={stats['mojibake_rows']}, trailing_ellipsis={stats['ellipsis_rows']}, multiline={stats['multiline_rows']}.",
+        "- **Origin / PRISM link**: Matches PRISM Hinglish upstream (`bhargavyagnik/Hinglish-Hate-Speech` / Srivastava et al., 2021): **4,322** shared normalized texts with PRISM (`>90%` of PRISM Hinglish).",
+        "- **Licence / README nearby**: none found in `datasets/` (upstream `bhargavyagnik` repo specifies MIT License).",
+        "- **Example rows** (truncated <=100 chars):",
+        *[f"  - `{ex}`" for ex in examples],
+        "",
+    ]
+    summary = {
+        "Dataset": "Hate_speech_dataset (srivastava, Task 1B)",
+        "Files": "1 (Hate_speech_dataset.csv)",
+        "Rows per split": f"{n} raw ({usable_rows} usable, no splits)",
+        "Text present": "Yes",
+        "Labels": "0=2195, 1=1185, 2=3571, 3=2666, 4=41, 5=42, missing=48",
+        "Licence notes": "none found in datasets/",
+    }
+    return lines, summary
+
+
+def _resource_sections(cfg: dict[str, Any]) -> list[str]:
+    """Build Resources section covering Mathur 2018 lexicon and datasets/Hinglish_Profanity_List.csv check."""
+    orig = ROOT / cfg["resources"]["mathur2018_profanity"] / "Hinglish_Profanity_List.csv"
+    new_copy = ROOT / "datasets" / "Hinglish_Profanity_List.csv"
+    orig_sha = _sha256_file(orig)
+    copy_sha = _sha256_file(new_copy) if new_copy.exists() else "missing"
+    identical = orig_sha == copy_sha
+
+    return [
+        "## Resources",
+        "",
+        "### Mathur et al. 2018 (ALW2) Profanity Lexicon (`Hinglish-Offensive-Text-Classification-main`)",
+        "",
+        "- **Type**: Lexical resource (NOT a classification dataset; registered under `resources.mathur2018_profanity` in `configs/paths.yaml`).",
+        "- **Files (excluding `.git`)**: `Hinglish_Profanity_List.csv` (3.8 KB / 3,929 B), `README.md` (1.4 KB / 1,421 B). No `LICENSE` file and no notebooks found.",
+        "- **Tweets present**: **No**. Per `README.md`, Twitter policies forbade sharing the HOT tweet dataset publicly and tweets are only available on request from the primary author.",
+        "- **Schema (`Hinglish_Profanity_List.csv`)**: `cp1252`-encoded CSV with no header and 3 columns: `word` (Hinglish term), `gloss` (English gloss), `severity` (integer `1`-`10`).",
+        "- **Processed output**: `data/processed/lexicon_mathur2018.csv` (generated by `python -m src.data.lexicon`) with columns `word, gloss, severity, variant_group_id, canonical` (`canonical` left blank for team annotation).",
+        "- **Counts & quality notes**:",
+        "  - **209** rows, **206** unique words, **119** variant groups (by gloss), **35** variant groups with `>1` spelling.",
+        "  - **3 duplicated words** (kept in processed table): `chinaal`, `gaandu`, `gandu`.",
+        "  - **21 glosses** with inconsistent severity scores across spellings.",
+        f"- **Duplicate file check (`datasets/Hinglish_Profanity_List.csv`)**: SHA-256 identical (`{copy_sha}` == `{orig_sha}`, byte-identical={identical}, encoding=`cp1252`, 209 rows x 3 headerless cols, 206 unique words). Registered nothing; did not create `lexicon_union.csv`.",
+        "- **Licence / citation notes**: No `LICENSE` file found. `README.md` states the resource is strictly for research purposes and requires citing Mathur et al. (ALW2 Workshop at EMNLP 2018, `W18-5118`).",
+        "",
+    ]
+
+
 def main() -> None:
-    """Run inventory over all 5 datasets, write docs/dataset_inventory.md, and print it."""
+    """Run inventory over all configured datasets, write docs/dataset_inventory.md, and print it."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
@@ -478,6 +688,8 @@ def main() -> None:
         ("hifox", inventory_hifox),
         ("prism", inventory_prism),
         ("indohatespeech", inventory_indo),
+        ("thar", inventory_thar),
+        ("srivastava", inventory_srivastava),
     ]
 
     sections: list[str] = []
@@ -503,6 +715,7 @@ def main() -> None:
         )
     table_header.append("")
 
+    sections.extend(_resource_sections(cfg))
     report = "\n".join(table_header + sections)
     OUTPUT_MD.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_MD.write_text(report, encoding="utf-8")

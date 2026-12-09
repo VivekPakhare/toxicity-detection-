@@ -4,6 +4,8 @@ datasets:
   hifox: datasets/HiFox_Dataset
   prism: datasets/prism-hinglish-hate-speech
   indohatespeech: datasets/indohatespeech_optional
+  thar: datasets/THAR-Dataset.csv
+  srivastava: datasets/Hate_speech_dataset.csv
 
 resources:
   mathur2018_profanity: datasets/Hinglish-Offensive-Text-Classification-main

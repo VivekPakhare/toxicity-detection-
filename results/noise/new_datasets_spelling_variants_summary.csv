@@ -1,0 +1,34 @@
+dataset,canonical,total_tokens,non_canonical_tokens,pct_non_canonical,forms_seen
+thar,nahi,3534,1672,47.31,nahi:1862; nhi:1038; nahin:445; nai:92; nehi:97
+thar,kya,993,50,5.04,kya:943; kia:46; kyaa:4
+thar,kyun,367,310,84.47,kyun:57; kyu:231; kyon:79
+thar,bhi,1654,23,1.39,bhi:1631; bhee:19; bhii:4
+thar,bahut,311,109,35.05,bahut:202; bohot:32; bahot:32; bohut:11; bhot:18; bht:16
+thar,accha,215,148,68.84,accha:67; acha:95; achha:45; achchha:8
+thar,yaar,50,23,46.0,yaar:27; yar:23
+thar,mat,202,34,16.83,mat:168; mt:34
+thar,abhi,117,8,6.84,abhi:109; abi:8
+thar,sirf,284,3,1.06,sirf:281; srf:3
+thar,hai,6426,56,0.87,hai:6370; hae:16; hei:40
+srivastava,nahi,1493,648,43.4,nahi:845; nhi:429; nahin:70; nai:129; nehi:20
+srivastava,kya,643,75,11.66,kya:568; kia:71; kyaa:4
+srivastava,kyun,197,148,75.13,kyun:49; kyu:116; kyon:32
+srivastava,bhi,945,13,1.38,bhi:932; bhee:13
+srivastava,bahut,133,55,41.35,bahut:78; bohot:12; bahot:15; bohut:1; bhot:7; bht:20
+srivastava,accha,94,73,77.66,accha:21; acha:58; achha:11; achchha:4
+srivastava,yaar,112,36,32.14,yaar:76; yar:36
+srivastava,mat,94,7,7.45,mat:87; mt:7
+srivastava,abhi,112,8,7.14,abhi:104; abi:8
+srivastava,sirf,170,0,0.0,sirf:170
+srivastava,hai,3326,30,0.9,hai:3296; hae:12; hei:18
+srivastava_hinglish,nahi,1480,640,43.24,nahi:840; nhi:423; nahin:70; nai:127; nehi:20
+srivastava_hinglish,kya,639,74,11.58,kya:565; kia:71; kyaa:3
+srivastava_hinglish,kyun,197,148,75.13,kyun:49; kyu:116; kyon:32
+srivastava_hinglish,bhi,934,13,1.39,bhi:921; bhee:13
+srivastava_hinglish,bahut,131,53,40.46,bahut:78; bohot:12; bahot:15; bohut:1; bhot:7; bht:18
+srivastava_hinglish,accha,93,73,78.49,accha:20; acha:58; achha:11; achchha:4
+srivastava_hinglish,yaar,111,36,32.43,yaar:75; yar:36
+srivastava_hinglish,mat,93,7,7.53,mat:86; mt:7
+srivastava_hinglish,abhi,112,8,7.14,abhi:104; abi:8
+srivastava_hinglish,sirf,170,0,0.0,sirf:170
+srivastava_hinglish,hai,3303,30,0.91,hai:3273; hae:12; hei:18
